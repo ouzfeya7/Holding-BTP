@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, message: "Demande reçue" });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ ok: false, errors: error.errors }, { status: 400 });
+      return NextResponse.json({ ok: false, errors: (error as z.ZodError).errors }, { status: 400 });
     }
     return NextResponse.json({ ok: false, message: "Erreur serveur" }, { status: 500 });
   }

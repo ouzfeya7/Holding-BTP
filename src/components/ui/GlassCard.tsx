@@ -50,7 +50,7 @@ export function GlassCard({ children, className = "", dark = false, style, onCli
         y: -4,
         boxShadow: "var(--glass-highlight), var(--glass-shadow-lg)",
       }}
-      transition={{ type: "spring", stiffness: 400, damping: 30 }}
+      transition={{ type: "spring" as const, stiffness: 400, damping: 30 }}
     >
       {/* Pointer-following specular highlight */}
       <div

@@ -26,8 +26,8 @@ export function Realisations({ locale }: RealisationsProps) {
     activeFilter === 0
       ? PROJECTS
       : PROJECTS.filter((p) => {
-          const label = filters[activeFilter];
-          if (label === "Villa" || label === "Villa") return p.type === "Villa";
+          const label = filters[activeFilter] as string;
+          if (label === "Villa") return p.type === "Villa";
           if (label === "Gros Œuvres" || label === "Structural works") return p.type === "Gros Œuvres";
           if (label === "Rénovation" || label === "Renovation") return p.type === "Rénovation";
           return true;
