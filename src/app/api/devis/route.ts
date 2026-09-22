@@ -15,32 +15,38 @@ const schema = z.object({
 });
 
 export async function POST(request: Request) {
+  let body: unknown;
   try {
-    const body = await request.json();
-    const data = schema.parse(body);
-
-    // Honeypot check
-    if (data.honeypot && data.honeypot.length > 0) {
-      return NextResponse.json({ ok: true }); // silently reject spam
-    }
-
-    // TODO: Send email to [PLACEHOLDER: contact@genie-holding-btp.sn]
-    // Example using nodemailer, Resend, or SendGrid:
-    // await sendEmail({ to: BRAND.email, subject: "Nouveau devis", data });
-
-    console.log("[DEVIS SUBMISSION]", {
-      name: data.name,
-      phone: data.phone,
-      projectType: data.projectType,
-      location: data.location,
-      timestamp: new Date().toISOString(),
-    });
-
-    return NextResponse.json({ ok: true, message: "Demande reçue" });
-  } catch (error) {
-    if (error instanceof z.ZodError) {
-      return NextResponse.json({ ok: false, errors: error.issues }, { status: 400 });
-    }
-    return NextResponse.json({ ok: false, message: "Erreur serveur" }, { status: 500 });
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ ok: false, message: "Corps de requête invalide" }, { status: 400 });
   }
+
+  const result = schema.safeParse(body);
+  if (!result.success) {
+    return NextResponse.json(
+      { ok: false, message: "Données invalides", issues: result.error.issues },
+      { status: 400 }
+    );
+  }
+
+  const data = result.data;
+
+  // Honeypot check — silently reject spam
+  if (data.honeypot && data.honeypot.length > 0) {
+    return NextResponse.json({ ok: true });
+  }
+
+  // TODO: Send email to contact@genie-holding-btp.sn
+  // e.g. await sendEmail({ to: BRAND.email, subject: "Nouveau devis", data });
+
+  console.log("[DEVIS SUBMISSION]", {
+    name: data.name,
+    phone: data.phone,
+    projectType: data.projectType,
+    location: data.location,
+    timestamp: new Date().toISOString(),
+  });
+
+  return NextResponse.json({ ok: true, message: "Demande reçue" });
 }
