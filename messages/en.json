@@ -1,0 +1,71 @@
+{
+  "nav": {
+    "services": "Services",
+    "processus": "Process",
+    "realisations": "Projects",
+    "contact": "Contact",
+    "devis": "Get a Quote"
+  },
+  "hero": {
+    "headline1": "Your project,",
+    "headline2": "tailored.",
+    "sub": "Construction · Renovation · Civil Engineering — Dakar, Senegal",
+    "cta1": "Free quote",
+    "cta2": "WhatsApp"
+  },
+  "services": {
+    "heading": "Our unique mission",
+    "subheading": "From design to handover, complete expertise at the service of your project."
+  },
+  "process": {
+    "heading": "Your project in 3 phases",
+    "subheading": "A proven process, from the first sketch to the delivered villa."
+  },
+  "realisations": {
+    "heading": "Our projects",
+    "subheading": "Discover some of our completed projects in Dakar and the Senegambia region.",
+    "filter_all": "All",
+    "placeholder": "[PLACEHOLDER: Add your real projects here]"
+  },
+  "mission": {
+    "heading": "Why choose us?",
+    "body": "Génie Holding BTP SUARL is a team of passionate engineers and technicians, rooted in Dakar, mastering every stage of your construction site — from technical study to the final finish.",
+    "cta": "Start your project"
+  },
+  "devis": {
+    "heading": "Request your quote",
+    "subheading": "Free, no commitment, response within 48h.",
+    "step1": "Your project",
+    "step2": "Budget & timeline",
+    "step3": "Your details",
+    "project_type": "Project type",
+    "surface": "Approximate area (m²)",
+    "location": "Construction site location",
+    "budget": "Indicative budget",
+    "timeline": "Desired timeline",
+    "name": "Full name",
+    "phone": "Phone *",
+    "email": "Email",
+    "message": "Message (optional)",
+    "submit": "Send my request",
+    "whatsapp": "Or contact us on WhatsApp",
+    "success_title": "Request sent!",
+    "success_body": "We will contact you within 48 hours. You can also reach us directly on WhatsApp.",
+    "next": "Next",
+    "prev": "Back",
+    "required": "This field is required",
+    "invalid_phone": "Invalid phone number"
+  },
+  "contact": {
+    "heading": "Contact us",
+    "address": "ZAC Mbao, Dakar, Senegal",
+    "call": "Call",
+    "whatsapp": "WhatsApp"
+  },
+  "footer": {
+    "tagline": "Your project, tailored.",
+    "legal": "Legal notice",
+    "privacy": "Privacy policy",
+    "rights": "All rights reserved"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "nav": {
+    "services": "Services",
+    "processus": "Processus",
+    "realisations": "Réalisations",
+    "contact": "Contact",
+    "devis": "Demander un devis"
+  },
+  "hero": {
+    "headline1": "Votre projet",
+    "headline2": "sur mesure",
+    "sub": "Construction · Rénovation · Génie Civil — Dakar, Sénégal",
+    "cta1": "Devis gratuit",
+    "cta2": "WhatsApp"
+  },
+  "services": {
+    "heading": "Notre mission unique",
+    "subheading": "De la conception à la remise des clés, une expertise complète au service de votre projet."
+  },
+  "process": {
+    "heading": "Votre projet en 3 phases",
+    "subheading": "Un processus éprouvé, de la première esquisse à la villa livrée."
+  },
+  "realisations": {
+    "heading": "Nos réalisations",
+    "subheading": "Découvrez quelques-uns de nos projets réalisés à Dakar et en Sénégambie.",
+    "filter_all": "Tous",
+    "placeholder": "[PLACEHOLDER: Ajoutez vos projets réels ici]"
+  },
+  "mission": {
+    "heading": "Pourquoi nous choisir ?",
+    "body": "Génie Holding BTP SUARL, c'est une équipe d'ingénieurs et de techniciens passionnés, ancrée à Dakar, maîtrisant chaque étape de votre chantier — de l'étude technique à la dernière finition.",
+    "cta": "Démarrer votre projet"
+  },
+  "devis": {
+    "heading": "Demandez votre devis",
+    "subheading": "Gratuit, sans engagement, réponse sous 48h.",
+    "step1": "Votre projet",
+    "step2": "Budget & délai",
+    "step3": "Vos coordonnées",
+    "project_type": "Type de projet",
+    "surface": "Surface approximative (m²)",
+    "location": "Localisation du chantier",
+    "budget": "Budget indicatif",
+    "timeline": "Délai souhaité",
+    "name": "Nom complet",
+    "phone": "Téléphone *",
+    "email": "Email",
+    "message": "Message (optionnel)",
+    "submit": "Envoyer ma demande",
+    "whatsapp": "Ou contactez-nous sur WhatsApp",
+    "success_title": "Demande envoyée !",
+    "success_body": "Nous vous contacterons dans les 48h. Vous pouvez aussi nous joindre directement sur WhatsApp.",
+    "next": "Suivant",
+    "prev": "Retour",
+    "required": "Ce champ est obligatoire",
+    "invalid_phone": "Numéro de téléphone invalide"
+  },
+  "contact": {
+    "heading": "Contactez-nous",
+    "address": "ZAC Mbao, Dakar, Sénégal",
+    "call": "Appeler",
+    "whatsapp": "WhatsApp"
+  },
+  "footer": {
+    "tagline": "Votre projet sur mesure",
+    "legal": "Mentions légales",
+    "privacy": "Politique de confidentialité",
+    "rights": "Tous droits réservés"
+  }
+}

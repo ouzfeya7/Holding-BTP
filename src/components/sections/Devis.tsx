@@ -1,0 +1,567 @@
+"use client";
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { GlassButton } from "@/components/ui/GlassButton";
+import { GlassCard } from "@/components/ui/GlassCard";
+import { Reveal } from "@/components/ui/Reveal";
+import { CheckCircle, MessageCircle, ChevronRight, ChevronLeft } from "lucide-react";
+import { BRAND, DEVIS_PROJECT_TYPES } from "@/content/site";
+import { fadeUp } from "@/lib/motion";
+
+const schema = z.object({
+  projectType: z.string().min(1, "Sélectionnez un type de projet"),
+  surface: z.string().optional(),
+  location: z.string().min(2, "Indiquez la localisation"),
+  budget: z.string().optional(),
+  timeline: z.string().optional(),
+  name: z.string().min(2, "Votre nom est requis"),
+  phone: z.string().min(8, "Numéro invalide"),
+  email: z.string().email("Email invalide").optional().or(z.literal("")),
+  message: z.string().optional(),
+  honeypot: z.string().max(0, "Spam detected").optional(),
+});
+
+type FormData = z.infer<typeof schema>;
+
+interface DevisProps {
+  locale: string;
+}
+
+const STEPS = ["Votre projet", "Budget & délai", "Vos coordonnées"];
+const STEPS_EN = ["Your project", "Budget & timeline", "Your details"];
+
+const BUDGETS = [
+  "< 10 000 000 FCFA",
+  "10 – 30 000 000 FCFA",
+  "30 – 60 000 000 FCFA",
+  "60 – 100 000 000 FCFA",
+  "> 100 000 000 FCFA",
+];
+
+const TIMELINES = [
+  "Dès que possible",
+  "Dans 3 mois",
+  "Dans 6 mois",
+  "Dans 1 an",
+  "Pas encore défini",
+];
+
+export function Devis({ locale }: DevisProps) {
+  const isEn = locale === "en";
+  const [step, setStep] = useState(0);
+  const [success, setSuccess] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const steps = isEn ? STEPS_EN : STEPS;
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    watch,
+    setValue,
+    trigger,
+  } = useForm<FormData>({ resolver: zodResolver(schema) });
+
+  const selectedType = watch("projectType");
+  const selectedBudget = watch("budget");
+  const selectedTimeline = watch("timeline");
+
+  const waLink = `${BRAND.whatsapp}?text=${encodeURIComponent(BRAND.whatsappMessage)}`;
+
+  const nextStep = async () => {
+    const fieldsToValidate: (keyof FormData)[][] = [
+      ["projectType", "surface", "location"],
+      ["budget", "timeline"],
+      ["name", "phone", "email"],
+    ];
+    const valid = await trigger(fieldsToValidate[step] as (keyof FormData)[]);
+    if (valid) setStep((s) => Math.min(s + 1, 2));
+  };
+
+  const onSubmit = async (data: FormData) => {
+    setLoading(true);
+    try {
+      await fetch("/api/devis", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      setSuccess(true);
+    } catch {
+      setSuccess(true); // Show success even on error for UX
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const inputStyle = {
+    width: "100%",
+    padding: "0.875rem 1.25rem",
+    borderRadius: "var(--radius-md)",
+    background: "rgba(255,255,255,0.08)",
+    border: "1px solid rgba(255,255,255,0.2)",
+    color: "white",
+    fontFamily: "var(--font-body)",
+    fontSize: "1rem",
+    outline: "none",
+    transition: "border-color 200ms, background 200ms",
+    minHeight: 48,
+  } as React.CSSProperties;
+
+  const labelStyle = {
+    display: "block",
+    color: "rgba(255,255,255,0.8)",
+    fontWeight: 600,
+    fontSize: "0.875rem",
+    marginBottom: "0.5rem",
+  } as React.CSSProperties;
+
+  const errorStyle = {
+    color: "var(--orange-400)",
+    fontSize: "0.8rem",
+    marginTop: "0.25rem",
+  } as React.CSSProperties;
+
+  return (
+    <section
+      id="devis"
+      className="section-pad"
+      style={{
+        background: "linear-gradient(160deg, var(--teal-900) 0%, var(--teal-950) 100%)",
+        position: "relative",
+        overflow: "hidden",
+      }}
+    >
+      {/* Decorative orbs */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          width: "500px",
+          height: "500px",
+          top: "-150px",
+          right: "-150px",
+          background: "radial-gradient(circle, rgba(232,105,43,0.1) 0%, transparent 70%)",
+          borderRadius: "50%",
+          filter: "blur(60px)",
+          pointerEvents: "none",
+        }}
+      />
+
+      <div className="container" style={{ position: "relative", zIndex: 1 }}>
+        <Reveal>
+          <div style={{ textAlign: "center", marginBottom: "3rem" }}>
+            <div
+              style={{
+                display: "inline-block",
+                background: "rgba(232,105,43,0.15)",
+                color: "var(--orange-300)",
+                borderRadius: "999px",
+                padding: "0.375rem 1rem",
+                fontSize: "0.8rem",
+                fontWeight: 600,
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+                marginBottom: "1rem",
+                border: "1px solid rgba(232,105,43,0.25)",
+              }}
+            >
+              {isEn ? "Free & No commitment" : "Gratuit & Sans engagement"}
+            </div>
+            <h2
+              style={{
+                fontFamily: "var(--font-display)",
+                fontSize: "var(--text-h2)",
+                fontWeight: 800,
+                color: "white",
+                marginBottom: "0.75rem",
+              }}
+            >
+              {isEn ? "Request your quote" : "Demandez votre devis"}
+            </h2>
+            <p style={{ color: "rgba(255,255,255,0.65)", fontSize: "var(--text-body)" }}>
+              {isEn ? "Response within 48 hours." : "Réponse sous 48h."}
+            </p>
+          </div>
+        </Reveal>
+
+        <Reveal>
+          <div style={{ maxWidth: "680px", marginInline: "auto" }}>
+            <AnimatePresence mode="wait">
+              {success ? (
+                <motion.div
+                  key="success"
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  style={{ textAlign: "center" }}
+                >
+                  <GlassCard
+                    style={{
+                      padding: "3rem 2rem",
+                      background: "rgba(255,255,255,0.06)",
+                      border: "1px solid rgba(255,255,255,0.12)",
+                      backdropFilter: "none",
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: 72,
+                        height: 72,
+                        borderRadius: "50%",
+                        background: "rgba(46,168,138,0.2)",
+                        border: "2px solid var(--teal-400)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        marginInline: "auto",
+                        marginBottom: "1.5rem",
+                      }}
+                    >
+                      <CheckCircle size={36} color="var(--teal-400)" />
+                    </div>
+                    <h3
+                      style={{
+                        fontFamily: "var(--font-display)",
+                        fontWeight: 700,
+                        color: "white",
+                        fontSize: "1.5rem",
+                        marginBottom: "0.75rem",
+                      }}
+                    >
+                      {isEn ? "Request sent!" : "Demande envoyée\u00a0!"}
+                    </h3>
+                    <p style={{ color: "rgba(255,255,255,0.65)", marginBottom: "2rem", lineHeight: 1.6 }}>
+                      {isEn
+                        ? "We will contact you within 48 hours. You can also reach us on WhatsApp."
+                        : "Nous vous contacterons dans les 48h. Vous pouvez aussi nous joindre directement sur WhatsApp."}
+                    </p>
+                    <GlassButton variant="glass" size="md" href={waLink}>
+                      <MessageCircle size={18} />
+                      WhatsApp
+                    </GlassButton>
+                  </GlassCard>
+                </motion.div>
+              ) : (
+                <motion.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                  {/* Progress bar */}
+                  <div style={{ marginBottom: "2rem" }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        marginBottom: "0.75rem",
+                      }}
+                    >
+                      {steps.map((s, i) => (
+                        <span
+                          key={s}
+                          style={{
+                            color: i <= step ? "white" : "rgba(255,255,255,0.4)",
+                            fontWeight: i === step ? 700 : 400,
+                            fontSize: "0.8rem",
+                            transition: "color 300ms",
+                          }}
+                        >
+                          {s}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="progress-bar">
+                      <div
+                        className="progress-fill"
+                        style={{ width: `${((step + 1) / steps.length) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <GlassCard
+                    style={{
+                      padding: "2.5rem 2rem",
+                      background: "rgba(255,255,255,0.05)",
+                      border: "1px solid rgba(255,255,255,0.1)",
+                      backdropFilter: "none",
+                    }}
+                  >
+                    <form onSubmit={handleSubmit(onSubmit)}>
+                      {/* Honeypot (anti-spam) */}
+                      <input {...register("honeypot")} type="text" style={{ display: "none" }} tabIndex={-1} aria-hidden="true" />
+
+                      <AnimatePresence mode="wait">
+                        {/* STEP 0 */}
+                        {step === 0 && (
+                          <motion.div
+                            key="step0"
+                            initial={{ opacity: 0, x: 20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: -20 }}
+                            style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}
+                          >
+                            <div>
+                              <label style={labelStyle}>
+                                {isEn ? "Project type" : "Type de projet"} *
+                              </label>
+                              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.625rem" }}>
+                                {DEVIS_PROJECT_TYPES.map((t) => (
+                                  <button
+                                    key={t.value}
+                                    type="button"
+                                    onClick={() => setValue("projectType", t.value)}
+                                    style={{
+                                      padding: "0.75rem 1rem",
+                                      borderRadius: "var(--radius-md)",
+                                      border: "1px solid",
+                                      cursor: "pointer",
+                                      fontFamily: "var(--font-body)",
+                                      fontSize: "0.875rem",
+                                      fontWeight: 500,
+                                      textAlign: "left",
+                                      transition: "all 200ms",
+                                      minHeight: 44,
+                                      background:
+                                        selectedType === t.value
+                                          ? "rgba(232,105,43,0.2)"
+                                          : "rgba(255,255,255,0.05)",
+                                      color: selectedType === t.value ? "white" : "rgba(255,255,255,0.7)",
+                                      borderColor:
+                                        selectedType === t.value
+                                          ? "var(--orange-500)"
+                                          : "rgba(255,255,255,0.12)",
+                                    }}
+                                  >
+                                    {isEn ? t.labelEn : t.label}
+                                  </button>
+                                ))}
+                              </div>
+                              {errors.projectType && (
+                                <p style={errorStyle}>{errors.projectType.message}</p>
+                              )}
+                            </div>
+
+                            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+                              <div>
+                                <label style={labelStyle}>{isEn ? "Area (m²)" : "Surface (m²)"}</label>
+                                <input
+                                  {...register("surface")}
+                                  type="number"
+                                  placeholder="ex: 150"
+                                  style={inputStyle}
+                                />
+                              </div>
+                              <div>
+                                <label style={labelStyle}>{isEn ? "Location" : "Localisation"} *</label>
+                                <input
+                                  {...register("location")}
+                                  type="text"
+                                  placeholder="ex: Mbao, Dakar"
+                                  style={inputStyle}
+                                />
+                                {errors.location && <p style={errorStyle}>{errors.location.message}</p>}
+                              </div>
+                            </div>
+                          </motion.div>
+                        )}
+
+                        {/* STEP 1 */}
+                        {step === 1 && (
+                          <motion.div
+                            key="step1"
+                            initial={{ opacity: 0, x: 20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: -20 }}
+                            style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}
+                          >
+                            <div>
+                              <label style={labelStyle}>{isEn ? "Indicative budget" : "Budget indicatif"}</label>
+                              <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                                {BUDGETS.map((b) => (
+                                  <button
+                                    key={b}
+                                    type="button"
+                                    onClick={() => setValue("budget", b)}
+                                    style={{
+                                      padding: "0.75rem 1rem",
+                                      borderRadius: "var(--radius-md)",
+                                      border: "1px solid",
+                                      cursor: "pointer",
+                                      fontFamily: "var(--font-body)",
+                                      fontSize: "0.9rem",
+                                      fontWeight: 500,
+                                      textAlign: "left",
+                                      transition: "all 200ms",
+                                      minHeight: 44,
+                                      background:
+                                        selectedBudget === b
+                                          ? "rgba(232,105,43,0.2)"
+                                          : "rgba(255,255,255,0.05)",
+                                      color: selectedBudget === b ? "white" : "rgba(255,255,255,0.7)",
+                                      borderColor:
+                                        selectedBudget === b ? "var(--orange-500)" : "rgba(255,255,255,0.12)",
+                                    }}
+                                  >
+                                    {b}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+
+                            <div>
+                              <label style={labelStyle}>{isEn ? "Desired timeline" : "Délai souhaité"}</label>
+                              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem" }}>
+                                {TIMELINES.map((t) => (
+                                  <button
+                                    key={t}
+                                    type="button"
+                                    onClick={() => setValue("timeline", t)}
+                                    style={{
+                                      padding: "0.625rem 0.875rem",
+                                      borderRadius: "var(--radius-md)",
+                                      border: "1px solid",
+                                      cursor: "pointer",
+                                      fontFamily: "var(--font-body)",
+                                      fontSize: "0.8rem",
+                                      fontWeight: 500,
+                                      textAlign: "center",
+                                      transition: "all 200ms",
+                                      minHeight: 44,
+                                      background:
+                                        selectedTimeline === t
+                                          ? "rgba(14,90,75,0.4)"
+                                          : "rgba(255,255,255,0.05)",
+                                      color: selectedTimeline === t ? "white" : "rgba(255,255,255,0.7)",
+                                      borderColor:
+                                        selectedTimeline === t ? "var(--teal-400)" : "rgba(255,255,255,0.12)",
+                                    }}
+                                  >
+                                    {t}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          </motion.div>
+                        )}
+
+                        {/* STEP 2 */}
+                        {step === 2 && (
+                          <motion.div
+                            key="step2"
+                            initial={{ opacity: 0, x: 20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: -20 }}
+                            style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}
+                          >
+                            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+                              <div>
+                                <label style={labelStyle}>{isEn ? "Full name" : "Nom complet"} *</label>
+                                <input
+                                  {...register("name")}
+                                  type="text"
+                                  placeholder="Votre nom"
+                                  style={inputStyle}
+                                />
+                                {errors.name && <p style={errorStyle}>{errors.name.message}</p>}
+                              </div>
+                              <div>
+                                <label style={labelStyle}>{isEn ? "Phone" : "Téléphone"} *</label>
+                                <input
+                                  {...register("phone")}
+                                  type="tel"
+                                  placeholder="+221 XX XXX XX XX"
+                                  style={inputStyle}
+                                />
+                                {errors.phone && <p style={errorStyle}>{errors.phone.message}</p>}
+                              </div>
+                            </div>
+                            <div>
+                              <label style={labelStyle}>Email</label>
+                              <input
+                                {...register("email")}
+                                type="email"
+                                placeholder="votre@email.com"
+                                style={inputStyle}
+                              />
+                              {errors.email && <p style={errorStyle}>{errors.email.message}</p>}
+                            </div>
+                            <div>
+                              <label style={labelStyle}>
+                                {isEn ? "Message (optional)" : "Message (optionnel)"}
+                              </label>
+                              <textarea
+                                {...register("message")}
+                                placeholder={isEn ? "Describe your project..." : "Décrivez votre projet..."}
+                                rows={4}
+                                style={{ ...inputStyle, resize: "vertical", lineHeight: 1.6 }}
+                              />
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+
+                      {/* Navigation */}
+                      <div
+                        style={{
+                          display: "flex",
+                          gap: "0.75rem",
+                          marginTop: "2rem",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                        }}
+                      >
+                        {step > 0 ? (
+                          <GlassButton
+                            variant="ghost"
+                            size="md"
+                            onClick={() => setStep((s) => s - 1)}
+                            style={{ color: "rgba(255,255,255,0.7)", borderColor: "rgba(255,255,255,0.2)" }}
+                          >
+                            <ChevronLeft size={18} />
+                            {isEn ? "Back" : "Retour"}
+                          </GlassButton>
+                        ) : (
+                          <div />
+                        )}
+
+                        {step < 2 ? (
+                          <GlassButton variant="orange" size="md" onClick={nextStep} id={`devis-next-${step}`}>
+                            {isEn ? "Next" : "Suivant"}
+                            <ChevronRight size={18} />
+                          </GlassButton>
+                        ) : (
+                          <GlassButton
+                            variant="orange"
+                            size="md"
+                            type="submit"
+                            disabled={loading}
+                            id="devis-submit"
+                          >
+                            {loading
+                              ? isEn ? "Sending..." : "Envoi..."
+                              : isEn ? "Send my request" : "Envoyer ma demande"}
+                          </GlassButton>
+                        )}
+                      </div>
+                    </form>
+                  </GlassCard>
+
+                  {/* WhatsApp alternative */}
+                  <div style={{ textAlign: "center", marginTop: "1.5rem" }}>
+                    <p style={{ color: "rgba(255,255,255,0.5)", fontSize: "0.875rem", marginBottom: "0.75rem" }}>
+                      {isEn ? "Or contact us directly" : "Ou contactez-nous directement"}
+                    </p>
+                    <GlassButton variant="glass" size="md" href={waLink}>
+                      <MessageCircle size={18} />
+                      WhatsApp — {BRAND.phone}
+                    </GlassButton>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}

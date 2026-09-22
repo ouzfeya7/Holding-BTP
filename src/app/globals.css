@@ -1,0 +1,351 @@
+/* ============================================================
+   GÉNIE HOLDING BTP — CRISTAL Design System
+   Global CSS with design tokens and base styles
+   ============================================================ */
+
+/* Fonts must be imported first (CSS spec) */
+@import url("https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap");
+
+@import "tailwindcss";
+
+/* Fonts loaded above */
+
+/* ── Design Tokens ────────────────────────────────────────── */
+:root {
+  /* Colours — Teal scale */
+  --teal-950: #061e19;
+  --teal-900: #0a3d32;
+  --teal-800: #0e5a4b;
+  --teal-700: #126b5a;
+  --teal-600: #1a7a64;
+  --teal-500: #229b7e;
+  --teal-400: #2ea88a;
+  --teal-300: #52c9a9;
+  --teal-200: #8adec8;
+  --teal-100: #d6f2ec;
+  --teal-50: #edfaf7;
+
+  /* Colours — Orange accent */
+  --orange-600: #c4521a;
+  --orange-500: #e8692b;
+  --orange-400: #f08050;
+  --orange-300: #f5a07a;
+  --orange-100: #fde8db;
+
+  /* Neutrals */
+  --white: #ffffff;
+  --sand: #f5f0e8;
+  --sand-dark: #e8e0d0;
+  --grey-100: #f0f2f1;
+
+  /* Typography */
+  --font-display: "Sora", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+
+  /* Type scale — fluid */
+  --text-hero: clamp(2.8rem, 8vw, 5.5rem);
+  --text-display: clamp(2rem, 5vw, 3.75rem);
+  --text-h2: clamp(1.75rem, 3.5vw, 2.75rem);
+  --text-h3: clamp(1.25rem, 2vw, 1.75rem);
+  --text-h4: clamp(1rem, 1.5vw, 1.25rem);
+  --text-body: clamp(0.9375rem, 1.2vw, 1.0625rem);
+  --text-small: 0.875rem;
+  --text-xs: 0.75rem;
+
+  /* Leading */
+  --leading-tight: 1.1;
+  --leading-snug: 1.3;
+  --leading-normal: 1.6;
+
+  /* ── Glass recipe ─────────────────────────────────────── */
+  --glass-fill: rgba(255, 255, 255, 0.07);
+  --glass-fill-hover: rgba(255, 255, 255, 0.13);
+  --glass-fill-strong: rgba(255, 255, 255, 0.14);
+  --glass-border: rgba(255, 255, 255, 0.35);
+  --glass-border-strong: rgba(255, 255, 255, 0.5);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --glass-shadow: 0 24px 64px rgba(6, 60, 50, 0.22),
+    0 4px 16px rgba(6, 60, 50, 0.12);
+  --glass-shadow-lg: 0 40px 80px rgba(6, 60, 50, 0.3),
+    0 8px 24px rgba(6, 60, 50, 0.15);
+  --glass-blur: blur(22px) saturate(175%) brightness(1.05);
+  --glass-blur-strong: blur(32px) saturate(190%) brightness(1.08);
+
+  /* Dark glass (used on light backgrounds) */
+  --glass-dark-fill: rgba(10, 61, 50, 0.65);
+  --glass-dark-border: rgba(46, 168, 138, 0.3);
+
+  /* ── Layout ───────────────────────────────────────────── */
+  --section-pad: clamp(4rem, 10vw, 9rem);
+  --section-pad-sm: clamp(2.5rem, 6vw, 5rem);
+  --max-width: 1280px;
+  --gutter: clamp(1rem, 5vw, 2rem);
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-full: 9999px;
+
+  /* ── Motion ───────────────────────────────────────────── */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.0, 0, 0.2, 1);
+  --dur-fast: 150ms;
+  --dur-normal: 300ms;
+  --dur-slow: 600ms;
+}
+
+/* ── Dark theme ────────────────────────────────────────────── */
+[data-theme="dark"] {
+  --glass-fill: rgba(14, 90, 75, 0.12);
+  --glass-fill-hover: rgba(14, 90, 75, 0.2);
+  --glass-border: rgba(82, 201, 169, 0.25);
+}
+
+/* ── Reduced transparency accessibility ──────────────────── */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-fill: rgba(255, 255, 255, 0.88);
+    --glass-fill-hover: rgba(255, 255, 255, 0.92);
+    --glass-blur: none;
+    --glass-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  }
+}
+
+/* ── Base Reset ────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-normal);
+  color: var(--teal-900);
+  background-color: var(--sand);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  color: var(--teal-900);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img, video {
+  max-width: 100%;
+  display: block;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+/* ── Utility classes ─────────────────────────────────────── */
+.container {
+  width: 100%;
+  max-width: var(--max-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section-pad {
+  padding-block: var(--section-pad);
+}
+
+.section-pad-sm {
+  padding-block: var(--section-pad-sm);
+}
+
+/* ── Glass utility ───────────────────────────────────────── */
+.glass {
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-radius: var(--radius-lg);
+  transition: background var(--dur-normal) var(--ease-smooth),
+    box-shadow var(--dur-normal) var(--ease-smooth),
+    transform var(--dur-normal) var(--ease-spring);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass {
+    background: rgba(14, 90, 75, 0.88);
+    border-color: rgba(82, 201, 169, 0.4);
+  }
+}
+
+.glass:hover {
+  background: var(--glass-fill-hover);
+  box-shadow: var(--glass-highlight), var(--glass-shadow-lg);
+  transform: translateY(-3px);
+}
+
+/* ── Focus ring ──────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--orange-500);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ── Selection ───────────────────────────────────────────── */
+::selection {
+  background: var(--teal-800);
+  color: var(--white);
+}
+
+/* ── Scrollbar ───────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--teal-950);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--teal-600);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--teal-400);
+}
+
+/* ── Gradient backgrounds ────────────────────────────────── */
+.bg-teal-deep {
+  background: linear-gradient(160deg, var(--teal-950) 0%, var(--teal-800) 100%);
+}
+
+.bg-sunlit {
+  background: linear-gradient(180deg, var(--sand) 0%, var(--teal-50) 60%, var(--teal-100) 100%);
+}
+
+/* ── Orange orb decorative ───────────────────────────────── */
+.orb {
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  position: absolute;
+}
+.orb-orange {
+  background: radial-gradient(circle, rgba(232, 105, 43, 0.4) 0%, transparent 70%);
+}
+.orb-teal {
+  background: radial-gradient(circle, rgba(14, 90, 75, 0.35) 0%, transparent 70%);
+}
+
+/* ── Text gradient ───────────────────────────────────────── */
+.text-gradient-teal {
+  background: linear-gradient(135deg, var(--teal-400) 0%, var(--teal-600) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.text-gradient-orange {
+  background: linear-gradient(135deg, var(--orange-400) 0%, var(--orange-500) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Caustic light animation ─────────────────────────────── */
+@keyframes caustic-drift {
+  0% { transform: translate(0%, 0%) scale(1) rotate(0deg); opacity: 0.4; }
+  25% { transform: translate(15%, -8%) scale(1.05) rotate(5deg); opacity: 0.6; }
+  50% { transform: translate(5%, 12%) scale(0.97) rotate(-3deg); opacity: 0.5; }
+  75% { transform: translate(-10%, 4%) scale(1.02) rotate(8deg); opacity: 0.65; }
+  100% { transform: translate(0%, 0%) scale(1) rotate(0deg); opacity: 0.4; }
+}
+
+@keyframes caustic-drift-2 {
+  0% { transform: translate(0%, 0%) scale(1) rotate(0deg); opacity: 0.3; }
+  33% { transform: translate(-12%, 9%) scale(1.08) rotate(-6deg); opacity: 0.55; }
+  66% { transform: translate(18%, -5%) scale(0.95) rotate(10deg); opacity: 0.45; }
+  100% { transform: translate(0%, 0%) scale(1) rotate(0deg); opacity: 0.3; }
+}
+
+.caustic-layer {
+  animation: caustic-drift 18s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+.caustic-layer-2 {
+  animation: caustic-drift-2 24s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caustic-layer,
+  .caustic-layer-2 {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
+/* ── Shimmer animation for glass cards ───────────────────── */
+@keyframes shimmer {
+  0% { transform: translateX(-100%) skewX(-15deg); }
+  100% { transform: translateX(200%) skewX(-15deg); }
+}
+
+.glass-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.18) 50%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+}
+.glass-shimmer:hover::after {
+  opacity: 1;
+  animation: shimmer 0.6s ease forwards;
+}
+
+/* ── Progress bar ────────────────────────────────────────── */
+.progress-bar {
+  height: 3px;
+  background: rgba(255,255,255,0.15);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--orange-500);
+  border-radius: var(--radius-full);
+  transition: width 0.4s var(--ease-smooth);
+}
