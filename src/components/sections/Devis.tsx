@@ -386,7 +386,7 @@ export function Devis({ locale }: DevisProps) {
                       backdropFilter: "none",
                     }}
                   >
-                    <form onSubmit={handleSubmit(onSubmit, onFormError)}>
+                    <form onSubmit={handleSubmit(onSubmit, onFormError)} translate="no" className="notranslate">
                       {/* Honeypot (anti-spam) */}
                       <input {...register("honeypot")} type="text" style={{ display: "none" }} tabIndex={-1} aria-hidden="true" />
 
@@ -412,248 +412,250 @@ export function Devis({ locale }: DevisProps) {
                         </div>
                       )}
 
-                      <AnimatePresence mode="wait">
-                        {/* STEP 0: VOTRE PROJET */}
-                        {step === 0 && (
-                          <motion.div
-                            key="step0"
-                            initial={{ opacity: 0, x: 20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: -20 }}
-                            style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}
-                          >
-                            <div>
-                              <label style={labelStyle}>
-                                {isEn ? "Project type" : "Type de projet"} *
-                              </label>
-                              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.625rem" }}>
-                                {DEVIS_PROJECT_TYPES.map((t) => (
-                                  <button
-                                    key={t.value}
-                                    type="button"
-                                    onClick={() => {
-                                      setValue("projectType", t.value, { shouldValidate: true });
-                                      setErrorBanner(null);
-                                    }}
-                                    style={{
-                                      padding: "0.75rem 1rem",
-                                      borderRadius: "var(--radius-md)",
-                                      border: "1px solid",
-                                      cursor: "pointer",
-                                      fontFamily: "var(--font-body)",
-                                      fontSize: "0.875rem",
-                                      fontWeight: 500,
-                                      textAlign: "left",
-                                      transition: "all 200ms",
-                                      minHeight: 44,
-                                      background:
-                                        selectedType === t.value
-                                          ? "rgba(232,105,43,0.2)"
-                                          : "rgba(255,255,255,0.05)",
-                                      color: selectedType === t.value ? "white" : "rgba(255,255,255,0.7)",
-                                      borderColor:
-                                        selectedType === t.value
-                                          ? "var(--orange-500)"
-                                          : "rgba(255,255,255,0.12)",
-                                    }}
-                                  >
-                                    {isEn ? t.labelEn : t.label}
-                                  </button>
-                                ))}
-                              </div>
-                              {errors.projectType && (
-                                <p style={errorStyle}>
-                                  {isEn ? "Please select a project type" : errors.projectType.message}
-                                </p>
-                              )}
-                            </div>
+                      {/* STEP 0: VOTRE PROJET */}
+                      <div
+                        key="step0"
+                        style={{
+                          display: step === 0 ? "flex" : "none",
+                          flexDirection: "column",
+                          gap: "1.5rem",
+                        }}
+                      >
+                        <div>
+                          <label style={labelStyle}>
+                            {isEn ? "Project type" : "Type de projet"} *
+                          </label>
+                          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.625rem" }}>
+                            {DEVIS_PROJECT_TYPES.map((t) => (
+                              <button
+                                key={t.value}
+                                type="button"
+                                onClick={() => {
+                                  setValue("projectType", t.value, { shouldValidate: true });
+                                  setErrorBanner(null);
+                                }}
+                                style={{
+                                  padding: "0.75rem 1rem",
+                                  borderRadius: "var(--radius-md)",
+                                  border: "1px solid",
+                                  cursor: "pointer",
+                                  fontFamily: "var(--font-body)",
+                                  fontSize: "0.875rem",
+                                  fontWeight: 500,
+                                  textAlign: "left",
+                                  transition: "all 200ms",
+                                  minHeight: 44,
+                                  background:
+                                    selectedType === t.value
+                                      ? "rgba(232,105,43,0.2)"
+                                      : "rgba(255,255,255,0.05)",
+                                  color: selectedType === t.value ? "white" : "rgba(255,255,255,0.7)",
+                                  borderColor:
+                                    selectedType === t.value
+                                      ? "var(--orange-500)"
+                                      : "rgba(255,255,255,0.12)",
+                                }}
+                              >
+                                {isEn ? t.labelEn : t.label}
+                              </button>
+                            ))}
+                          </div>
+                          {errors.projectType && (
+                            <p style={errorStyle}>
+                              {isEn ? "Please select a project type" : errors.projectType.message}
+                            </p>
+                          )}
+                        </div>
 
-                            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
-                              <div>
-                                <label style={labelStyle}>{isEn ? "Area (m²)" : "Superficie (m²)"}</label>
-                                <input
-                                  {...register("surface")}
-                                  type="text"
-                                  placeholder="ex : 150"
-                                  style={inputStyle}
-                                />
-                              </div>
-                              <div>
-                                <label style={labelStyle}>{isEn ? "Location" : "Localisation"} *</label>
-                                <input
-                                  {...register("location")}
-                                  type="text"
-                                  placeholder="ex : Mbao, Dakar"
-                                  style={inputStyle}
-                                  onChange={() => setErrorBanner(null)}
-                                />
-                                {errors.location && (
-                                  <p style={errorStyle}>
-                                    {isEn ? "Please enter a location" : errors.location.message}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          </motion.div>
-                        )}
+                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+                          <div>
+                            <label style={labelStyle}>
+                              {isEn ? "Area" : "Superficie"}{" "}
+                              <span translate="no" className="notranslate">
+                                (m²)
+                              </span>
+                            </label>
+                            <input
+                              {...register("surface")}
+                              type="text"
+                              placeholder="ex : 150"
+                              style={inputStyle}
+                            />
+                          </div>
+                          <div>
+                            <label style={labelStyle}>{isEn ? "Location" : "Localisation"} *</label>
+                            <input
+                              {...register("location")}
+                              type="text"
+                              placeholder="ex : Mbao, Dakar"
+                              style={inputStyle}
+                              onChange={() => setErrorBanner(null)}
+                            />
+                            {errors.location && (
+                              <p style={errorStyle}>
+                                {isEn ? "Please enter a location" : errors.location.message}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </div>
 
-                        {/* STEP 1: BUDGET & DÉLAI */}
-                        {step === 1 && (
-                          <motion.div
-                            key="step1"
-                            initial={{ opacity: 0, x: 20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: -20 }}
-                            style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}
-                          >
-                            <div>
-                              <label style={labelStyle}>{isEn ? "Indicative budget" : "Budget indicatif"}</label>
-                              <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-                                {budgets.map((b) => (
-                                  <button
-                                    key={b}
-                                    type="button"
-                                    onClick={() => {
-                                      setValue("budget", b, { shouldValidate: true });
-                                      setErrorBanner(null);
-                                    }}
-                                    style={{
-                                      padding: "0.75rem 1rem",
-                                      borderRadius: "var(--radius-md)",
-                                      border: "1px solid",
-                                      cursor: "pointer",
-                                      fontFamily: "var(--font-body)",
-                                      fontSize: "0.9rem",
-                                      fontWeight: 500,
-                                      textAlign: "left",
-                                      transition: "all 200ms",
-                                      minHeight: 44,
-                                      background:
-                                        selectedBudget === b
-                                          ? "rgba(232,105,43,0.2)"
-                                          : "rgba(255,255,255,0.05)",
-                                      color: selectedBudget === b ? "white" : "rgba(255,255,255,0.7)",
-                                      borderColor:
-                                        selectedBudget === b ? "var(--orange-500)" : "rgba(255,255,255,0.12)",
-                                    }}
-                                  >
-                                    {b}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
+                      {/* STEP 1: BUDGET & DÉLAI */}
+                      <div
+                        key="step1"
+                        style={{
+                          display: step === 1 ? "flex" : "none",
+                          flexDirection: "column",
+                          gap: "1.5rem",
+                        }}
+                      >
+                        <div>
+                          <label style={labelStyle}>{isEn ? "Indicative budget" : "Budget indicatif"}</label>
+                          <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                            {budgets.map((b) => (
+                              <button
+                                key={b}
+                                type="button"
+                                onClick={() => {
+                                  setValue("budget", b, { shouldValidate: true });
+                                  setErrorBanner(null);
+                                }}
+                                style={{
+                                  padding: "0.75rem 1rem",
+                                  borderRadius: "var(--radius-md)",
+                                  border: "1px solid",
+                                  cursor: "pointer",
+                                  fontFamily: "var(--font-body)",
+                                  fontSize: "0.9rem",
+                                  fontWeight: 500,
+                                  textAlign: "left",
+                                  transition: "all 200ms",
+                                  minHeight: 44,
+                                  background:
+                                    selectedBudget === b
+                                      ? "rgba(232,105,43,0.2)"
+                                      : "rgba(255,255,255,0.05)",
+                                  color: selectedBudget === b ? "white" : "rgba(255,255,255,0.7)",
+                                  borderColor:
+                                    selectedBudget === b ? "var(--orange-500)" : "rgba(255,255,255,0.12)",
+                                }}
+                              >
+                                <span translate="no" className="notranslate">
+                                  {b}
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
 
-                            <div>
-                              <label style={labelStyle}>{isEn ? "Desired timeline" : "Délai souhaité"}</label>
-                              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem" }}>
-                                {timelines.map((t) => (
-                                  <button
-                                    key={t}
-                                    type="button"
-                                    onClick={() => {
-                                      setValue("timeline", t, { shouldValidate: true });
-                                      setErrorBanner(null);
-                                    }}
-                                    style={{
-                                      padding: "0.75rem",
-                                      borderRadius: "var(--radius-md)",
-                                      border: "1px solid",
-                                      cursor: "pointer",
-                                      fontFamily: "var(--font-body)",
-                                      fontSize: "0.85rem",
-                                      fontWeight: 500,
-                                      textAlign: "left",
-                                      transition: "all 200ms",
-                                      minHeight: 44,
-                                      background:
-                                        selectedTimeline === t
-                                          ? "rgba(232,105,43,0.2)"
-                                          : "rgba(255,255,255,0.05)",
-                                      color: selectedTimeline === t ? "white" : "rgba(255,255,255,0.7)",
-                                      borderColor:
-                                        selectedTimeline === t
-                                          ? "var(--orange-500)"
-                                          : "rgba(255,255,255,0.12)",
-                                    }}
-                                  >
-                                    {t}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                          </motion.div>
-                        )}
+                        <div>
+                          <label style={labelStyle}>{isEn ? "Desired timeline" : "Délai souhaité"}</label>
+                          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem" }}>
+                            {timelines.map((t) => (
+                              <button
+                                key={t}
+                                type="button"
+                                onClick={() => {
+                                  setValue("timeline", t, { shouldValidate: true });
+                                  setErrorBanner(null);
+                                }}
+                                style={{
+                                  padding: "0.75rem",
+                                  borderRadius: "var(--radius-md)",
+                                  border: "1px solid",
+                                  cursor: "pointer",
+                                  fontFamily: "var(--font-body)",
+                                  fontSize: "0.85rem",
+                                  fontWeight: 500,
+                                  textAlign: "left",
+                                  transition: "all 200ms",
+                                  minHeight: 44,
+                                  background:
+                                    selectedTimeline === t
+                                      ? "rgba(232,105,43,0.2)"
+                                      : "rgba(255,255,255,0.05)",
+                                  color: selectedTimeline === t ? "white" : "rgba(255,255,255,0.7)",
+                                  borderColor:
+                                    selectedTimeline === t
+                                      ? "var(--orange-500)"
+                                      : "rgba(255,255,255,0.12)",
+                                }}
+                              >
+                                {t}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
 
-                        {/* STEP 2: VOS COORDONNÉES */}
-                        {step === 2 && (
-                          <motion.div
-                            key="step2"
-                            initial={{ opacity: 0, x: 20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: -20 }}
-                            style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}
-                          >
-                            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
-                              <div>
-                                <label style={labelStyle}>{isEn ? "Full name" : "Nom complet"} *</label>
-                                <input
-                                  {...register("name")}
-                                  type="text"
-                                  placeholder={isEn ? "Your name" : "Votre nom"}
-                                  style={inputStyle}
-                                  onChange={() => setErrorBanner(null)}
-                                />
-                                {errors.name && (
-                                  <p style={errorStyle}>
-                                    {isEn ? "Your name is required" : errors.name.message}
-                                  </p>
-                                )}
-                              </div>
-                              <div>
-                                <label style={labelStyle}>{isEn ? "Phone" : "Téléphone"} *</label>
-                                <input
-                                  {...register("phone")}
-                                  type="tel"
-                                  placeholder="+221 XX XXX XX XX"
-                                  style={inputStyle}
-                                  onChange={() => setErrorBanner(null)}
-                                />
-                                {errors.phone && (
-                                  <p style={errorStyle}>
-                                    {isEn ? "Please enter a valid phone number" : errors.phone.message}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                            <div>
-                              <label style={labelStyle}>Email</label>
-                              <input
-                                {...register("email")}
-                                type="email"
-                                placeholder="votre@email.com"
-                                style={inputStyle}
-                                onChange={() => setErrorBanner(null)}
-                              />
-                              {errors.email && (
-                                <p style={errorStyle}>
-                                  {isEn ? "Please enter a valid email address" : errors.email.message}
-                                </p>
-                              )}
-                            </div>
-                            <div>
-                              <label style={labelStyle}>
-                                {isEn ? "Message (optional)" : "Message (optionnel)"}
-                              </label>
-                              <textarea
-                                {...register("message")}
-                                placeholder={isEn ? "Describe your project..." : "Décrivez votre projet..."}
-                                rows={4}
-                                style={{ ...inputStyle, resize: "vertical", lineHeight: 1.6 }}
-                              />
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                      {/* STEP 2: VOS COORDONNÉES */}
+                      <div
+                        key="step2"
+                        style={{
+                          display: step === 2 ? "flex" : "none",
+                          flexDirection: "column",
+                          gap: "1.25rem",
+                        }}
+                      >
+                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+                          <div>
+                            <label style={labelStyle}>{isEn ? "Full name" : "Nom complet"} *</label>
+                            <input
+                              {...register("name")}
+                              type="text"
+                              placeholder={isEn ? "Your name" : "Votre nom"}
+                              style={inputStyle}
+                              onChange={() => setErrorBanner(null)}
+                            />
+                            {errors.name && (
+                              <p style={errorStyle}>
+                                {isEn ? "Your name is required" : errors.name.message}
+                              </p>
+                            )}
+                          </div>
+                          <div>
+                            <label style={labelStyle}>{isEn ? "Phone" : "Téléphone"} *</label>
+                            <input
+                              {...register("phone")}
+                              type="tel"
+                              placeholder="+221 XX XXX XX XX"
+                              style={inputStyle}
+                              onChange={() => setErrorBanner(null)}
+                            />
+                            {errors.phone && (
+                              <p style={errorStyle}>
+                                {isEn ? "Please enter a valid phone number" : errors.phone.message}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        <div>
+                          <label style={labelStyle}>Email</label>
+                          <input
+                            {...register("email")}
+                            type="email"
+                            placeholder="votre@email.com"
+                            style={inputStyle}
+                            onChange={() => setErrorBanner(null)}
+                          />
+                          {errors.email && (
+                            <p style={errorStyle}>
+                              {isEn ? "Please enter a valid email address" : errors.email.message}
+                            </p>
+                          )}
+                        </div>
+                        <div>
+                          <label style={labelStyle}>
+                            {isEn ? "Message (optional)" : "Message (optionnel)"}
+                          </label>
+                          <textarea
+                            {...register("message")}
+                            placeholder={isEn ? "Describe your project..." : "Décrivez votre projet..."}
+                            rows={4}
+                            style={{ ...inputStyle, resize: "vertical", lineHeight: 1.6 }}
+                          />
+                        </div>
+                      </div>
 
                       {/* Server Error banner */}
                       {error && (
