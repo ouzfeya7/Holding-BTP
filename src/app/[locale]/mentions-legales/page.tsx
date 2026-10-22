@@ -58,7 +58,7 @@ export default async function MentionsLegalesPage({
               <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 700, color: "var(--teal-900)", marginBottom: "0.5rem" }}>
                 Hébergement
               </h2>
-              <p>[PLACEHOLDER: Nom de l'hébergeur, adresse, contact]</p>
+              <p>Vercel Inc. — 340 S Lemon Ave #4133, Walnut, CA 91789, USA</p>
             </section>
 
             <section>

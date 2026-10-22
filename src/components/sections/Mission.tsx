@@ -2,28 +2,69 @@
 import React from "react";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { GlassButton } from "@/components/ui/GlassButton";
-import { Reveal, RevealItem } from "@/components/ui/Reveal";
-import { MapPin, ShieldCheck, Eye } from "lucide-react";
-import { BRAND, MISSION_POINTS, SERVICES } from "@/content/site";
+import { Reveal } from "@/components/ui/Reveal";
 import {
-  Building2, PaintbrushIcon, Layers, Hammer, Box, Grid3X3,
-  FileText, Milestone, ClipboardCheck
+  MapPin,
+  ShieldCheck,
+  Eye,
+  CheckCircle2,
+  Clock,
+  Smartphone,
+  BadgeCheck,
+  Award,
 } from "lucide-react";
+import { BRAND, MISSION_POINTS } from "@/content/site";
 
 const ICON_MAP: Record<string, React.ComponentType<{ size?: number; color?: string }>> = {
-  "building-2": Building2,
-  "paintbrush-2": PaintbrushIcon,
-  "layers": Layers,
-  "hammer": Hammer,
-  "cube": Box,
-  "grid-3x3": Grid3X3,
-  "file-text": FileText,
-  "milestone": Milestone,
-  "clipboard-check": ClipboardCheck,
   "map-pin": MapPin,
   "shield-check": ShieldCheck,
   "eye": Eye,
 };
+
+const ENGAGEMENTS = [
+  {
+    icon: ShieldCheck,
+    title: "Garantie Décennale",
+    titleEn: "10-Year Structural Warranty",
+    desc: "Assurance professionnelle couvrant le gros œuvre et l'ossature.",
+    descEn: "Full insurance covering major structural and civil works.",
+  },
+  {
+    icon: Smartphone,
+    title: "Suivi Diaspora en Direct",
+    titleEn: "Live Diaspora Monitoring",
+    desc: "Vidéos, photos régulières et rapports d'avancement hebdomadaires.",
+    descEn: "Frequent videos, photos and milestone reports via WhatsApp.",
+  },
+  {
+    icon: Clock,
+    title: "Chiffrage & Devis sous 48h",
+    titleEn: "Detailed Quote within 48h",
+    desc: "Bordereau des prix unitaires clair, sans surcoûts cachés.",
+    descEn: "Clear unit pricing breakdown with zero hidden fees.",
+  },
+  {
+    icon: Award,
+    title: "Bureau d'Études Qualifié",
+    titleEn: "Certified Engineering Bureau",
+    desc: "Études de sol, notes de calculs et respect des normes BAEL.",
+    descEn: "Soil analysis, structural calculations and strict building codes.",
+  },
+  {
+    icon: BadgeCheck,
+    title: "Contrôle Qualité Matériaux",
+    titleEn: "Certified Material Quality",
+    desc: "Bétons dosés contrôlés, ferraillage certifié et finitions soignées.",
+    descEn: "Controlled concrete batches, certified rebar and premium finishes.",
+  },
+  {
+    icon: CheckCircle2,
+    title: "Paiement par Jalons",
+    titleEn: "Milestone-Based Payments",
+    desc: "Règlement échelonné après validation conjointe de chaque phase.",
+    descEn: "Staged payments released only after approved progress.",
+  },
+];
 
 interface MissionProps {
   locale: string;
@@ -31,7 +72,6 @@ interface MissionProps {
 
 export function Mission({ locale }: MissionProps) {
   const isEn = locale === "en";
-  const waLink = `${BRAND.whatsapp}?text=${encodeURIComponent(BRAND.whatsappMessage)}`;
 
   return (
     <section
@@ -174,65 +214,116 @@ export function Mission({ locale }: MissionProps) {
                 })}
               </div>
 
-              <GlassButton variant="orange" size="lg" href="#devis" id="mission-devis-cta">
+              <GlassButton variant="orange" size="lg" href={`/${locale}#devis`} id="mission-devis-cta">
                 {isEn ? "Start your project" : "Démarrer votre projet"}
               </GlassButton>
             </div>
           </Reveal>
 
-          {/* Right — services grid */}
+          {/* Right — Key guarantees & commitments (Replaced duplicate services list) */}
           <Reveal delay={150}>
             <GlassCard
               style={{
-                padding: "2rem",
-                background: "rgba(255,255,255,0.05)",
-                border: "1px solid rgba(255,255,255,0.1)",
+                padding: "2.25rem",
+                background: "rgba(255,255,255,0.06)",
+                border: "1px solid rgba(255,255,255,0.12)",
+                boxShadow: "0 20px 50px rgba(0,0,0,0.3)",
               }}
             >
-              <div
-                style={{
-                  fontFamily: "var(--font-display)",
-                  fontWeight: 700,
-                  color: "white",
-                  marginBottom: "1.5rem",
-                  fontSize: "1.1rem",
-                }}
-              >
-                {isEn ? "Our services" : "Nos services"}
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.75rem" }}>
+                <div>
+                  <div
+                    style={{
+                      fontFamily: "var(--font-display)",
+                      fontWeight: 700,
+                      color: "white",
+                      fontSize: "1.25rem",
+                      marginBottom: "0.25rem",
+                    }}
+                  >
+                    {isEn ? "Our Key Commitments" : "Nos Engagements Clés"}
+                  </div>
+                  <p style={{ color: "rgba(255,255,255,0.6)", fontSize: "0.85rem" }}>
+                    {isEn ? "The guarantees that safeguard your investment" : "Les garanties qui protègent votre investissement"}
+                  </p>
+                </div>
+                <div
+                  style={{
+                    background: "rgba(232,105,43,0.15)",
+                    color: "var(--orange-400)",
+                    border: "1px solid rgba(232,105,43,0.3)",
+                    padding: "0.25rem 0.75rem",
+                    borderRadius: "999px",
+                    fontSize: "0.75rem",
+                    fontWeight: 700,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  100% Sérénité
+                </div>
               </div>
+
               <div
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: "0.75rem",
+                  gridTemplateColumns: "1fr",
+                  gap: "1rem",
                 }}
               >
-                {SERVICES.map((service) => {
-                  const IconComp = ICON_MAP[service.icon];
+                {ENGAGEMENTS.map((item, idx) => {
+                  const Icon = item.icon;
                   return (
                     <div
-                      key={service.id}
+                      key={idx}
                       style={{
                         display: "flex",
-                        alignItems: "center",
-                        gap: "0.625rem",
-                        padding: "0.75rem",
-                        borderRadius: "var(--radius-md)",
-                        background: "rgba(255,255,255,0.06)",
-                        border: "1px solid rgba(255,255,255,0.08)",
+                        alignItems: "flex-start",
+                        gap: "1rem",
+                        padding: "1rem",
+                        borderRadius: "var(--radius-lg)",
+                        background: "rgba(255,255,255,0.04)",
+                        border: "1px solid rgba(255,255,255,0.06)",
+                        transition: "background 200ms ease, border-color 200ms ease",
                       }}
                     >
-                      {IconComp && <IconComp size={16} color="var(--teal-400)" />}
-                      <span
+                      <div
                         style={{
-                          color: "rgba(255,255,255,0.82)",
-                          fontSize: "0.8rem",
-                          fontWeight: 500,
-                          lineHeight: 1.3,
+                          width: 38,
+                          height: 38,
+                          borderRadius: "10px",
+                          background: "linear-gradient(135deg, rgba(82,201,169,0.2) 0%, rgba(14,90,75,0.4) 100%)",
+                          border: "1px solid rgba(82,201,169,0.3)",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          flexShrink: 0,
+                          marginTop: "2px",
                         }}
                       >
-                        {isEn ? service.titleEn : service.title}
-                      </span>
+                        <Icon size={18} color="var(--teal-300)" />
+                      </div>
+                      <div>
+                        <div
+                          style={{
+                            color: "white",
+                            fontSize: "0.95rem",
+                            fontWeight: 600,
+                            marginBottom: "0.2rem",
+                          }}
+                        >
+                          {isEn ? item.titleEn : item.title}
+                        </div>
+                        <p
+                          style={{
+                            color: "rgba(255,255,255,0.65)",
+                            fontSize: "0.825rem",
+                            lineHeight: 1.45,
+                            margin: 0,
+                          }}
+                        >
+                          {isEn ? item.descEn : item.desc}
+                        </p>
+                      </div>
                     </div>
                   );
                 })}

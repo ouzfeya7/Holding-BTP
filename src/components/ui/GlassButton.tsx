@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef, useCallback, CSSProperties } from "react";
+import React, { CSSProperties } from "react";
 import { motion } from "framer-motion";
 
 interface GlassButtonProps {
@@ -7,7 +7,7 @@ interface GlassButtonProps {
   variant?: "orange" | "glass" | "teal" | "ghost";
   size?: "sm" | "md" | "lg";
   className?: string;
-  onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  onClick?: (e: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => void;
   href?: string;
   type?: "button" | "submit" | "reset";
   disabled?: boolean;
@@ -20,7 +20,7 @@ const VARIANT_STYLES: Record<string, CSSProperties> = {
   orange: {
     background: "linear-gradient(135deg, var(--orange-500) 0%, var(--orange-400) 100%)",
     color: "white",
-    border: "1px solid rgba(255,255,255,0.2)",
+    border: "1px solid rgba(255,255,255,0.25)",
     boxShadow: "0 4px 24px rgba(232,105,43,0.35), inset 0 1px 0 rgba(255,255,255,0.3)",
   },
   glass: {
@@ -64,37 +64,6 @@ export function GlassButton({
   id,
   "aria-label": ariaLabel,
 }: GlassButtonProps) {
-  const rippleRef = useRef<HTMLSpanElement>(null);
-
-  const handleClick = useCallback(
-    (e: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => {
-      // Water ripple effect
-      const btn = e.currentTarget as HTMLElement;
-      const rect = btn.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      const ripple = document.createElement("span");
-      ripple.style.cssText = `
-        position: absolute;
-        left: ${x}px;
-        top: ${y}px;
-        width: 0;
-        height: 0;
-        border-radius: 50%;
-        background: rgba(255,255,255,0.4);
-        transform: translate(-50%, -50%);
-        animation: ripple-expand 0.6s ease-out forwards;
-        pointer-events: none;
-      `;
-      btn.appendChild(ripple);
-      setTimeout(() => ripple.remove(), 700);
-
-      if (onClick) onClick(e as React.MouseEvent<HTMLButtonElement>);
-    },
-    [onClick]
-  );
-
   const baseStyle: CSSProperties = {
     display: "inline-flex",
     alignItems: "center",
@@ -111,7 +80,7 @@ export function GlassButton({
     transition: "transform 200ms var(--ease-spring), box-shadow 200ms var(--ease-smooth), filter 200ms",
     textDecoration: "none",
     whiteSpace: "nowrap",
-    minHeight: "44px", // Touch target
+    minHeight: "44px", // Touch target size
     ...VARIANT_STYLES[variant],
     ...SIZE_STYLES[size],
     ...style,
@@ -132,7 +101,7 @@ export function GlassButton({
       <motion.a
         href={href}
         {...motionProps}
-        onClick={handleClick as React.MouseEventHandler<HTMLAnchorElement>}
+        onClick={onClick}
       >
         {children}
       </motion.a>
@@ -143,7 +112,7 @@ export function GlassButton({
     <motion.button
       type={type}
       {...motionProps}
-      onClick={handleClick as React.MouseEventHandler<HTMLButtonElement>}
+      onClick={onClick}
       disabled={disabled}
     >
       {children}

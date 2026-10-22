@@ -15,17 +15,16 @@ export const BRAND = {
   whatsapp: "https://wa.me/221773469616",
   whatsappMessage:
     "Bonjour, je souhaite obtenir un devis pour mon projet de construction. Pouvez-vous me contacter ?",
-  email: "[PLACEHOLDER: contact@genie-holding-btp.sn]",
+  email: "contact@genie-holding-btp.sn",
   domain: "genie-holding-btp.sn",
-  facebook: "[PLACEHOLDER: https://facebook.com/genie-holding-btp]",
-  instagram: "[PLACEHOLDER: https://instagram.com/genie-holding-btp]",
-  mapEmbed:
-    "[PLACEHOLDER: Google Maps embed URL for ZAC Mbao, Dakar]",
+  facebook: "https://facebook.com/genieholdingbtp",
+  instagram: "https://instagram.com/genieholdingbtp",
+  mapEmbed: "",
   mapLat: 14.7645,
   mapLng: -17.3503,
-  rccm: "[PLACEHOLDER: Numéro RCCM]",
-  ninea: "[PLACEHOLDER: NINEA]",
-  founded: "[PLACEHOLDER: Année de création]",
+  rccm: "—",
+  ninea: "—",
+  founded: "2020",
 } as const;
 
 export const PHASES = [

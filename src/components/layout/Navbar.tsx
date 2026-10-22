@@ -2,7 +2,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Logo } from "@/components/ui/Logo";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { Menu, X } from "lucide-react";
@@ -47,46 +46,41 @@ export function Navbar({ locale }: NavbarProps) {
 
   return (
     <>
-      <AnimatePresence>
-        {visible && (
-          /* Static wrapper owns positioning/centering */
-          <div
-            style={{
-              position: "fixed",
-              top: "1rem",
-              left: "1rem",
-              right: "1rem",
-              zIndex: 100,
-              maxWidth: "1200px",
-              marginInline: "auto",
-            }}
-          >
-            <motion.header
-              initial={{ y: -80, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -80, opacity: 0 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            >
-            {/* Glass pill navbar */}
-            <nav
-              style={{
-                background: atTop
-                  ? "rgba(255,255,255,0.08)"
-                  : "rgba(10,61,50,0.75)",
-                backdropFilter: "blur(28px) saturate(180%) brightness(1.06)",
-                WebkitBackdropFilter: "blur(28px) saturate(180%) brightness(1.06)",
-                border: "1px solid rgba(255,255,255,0.3)",
-                borderRadius: "999px",
-                boxShadow:
-                  "inset 0 1px 0 rgba(255,255,255,0.55), 0 20px 60px rgba(6,60,50,0.25)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "0.625rem 1.25rem",
-                gap: "1rem",
-              }}
-              aria-label="Navigation principale"
-            >
+      {/* Static wrapper owns positioning/centering — always in DOM */}
+      <div
+        style={{
+          position: "fixed",
+          top: "1rem",
+          left: "1rem",
+          right: "1rem",
+          zIndex: 100,
+          maxWidth: "1200px",
+          marginInline: "auto",
+          transform: visible ? "translateY(0)" : "translateY(calc(-100% - 2rem))",
+          opacity: visible ? 1 : 0,
+          transition: "transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1)",
+          pointerEvents: visible ? "auto" : "none",
+        }}
+      >
+        <nav
+          style={{
+            background: atTop
+              ? "rgba(255,255,255,0.08)"
+              : "rgba(10,61,50,0.75)",
+            backdropFilter: "blur(28px) saturate(180%) brightness(1.06)",
+            WebkitBackdropFilter: "blur(28px) saturate(180%) brightness(1.06)",
+            border: "1px solid rgba(255,255,255,0.3)",
+            borderRadius: "999px",
+            boxShadow:
+              "inset 0 1px 0 rgba(255,255,255,0.55), 0 20px 60px rgba(6,60,50,0.25)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "0.625rem 1.25rem",
+            gap: "1rem",
+          }}
+          aria-label="Navigation principale"
+        >
               {/* Logo */}
               <Link href={`/${locale}`} aria-label="Génie Holding BTP — Accueil">
                 <Logo variant="icon" style={{ width: 44, height: 44 }} />
@@ -188,85 +182,71 @@ export function Navbar({ locale }: NavbarProps) {
               </div>
             </nav>
 
-            {/* Mobile dropdown */}
-            <AnimatePresence>
-              {menuOpen && (
-                <motion.div
-                  initial={{ opacity: 0, y: -12, scale: 0.97 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -12, scale: 0.97 }}
-                  transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                  style={{
-                    marginTop: "0.5rem",
-                    background: "rgba(10,61,50,0.9)",
-                    backdropFilter: "blur(28px) saturate(180%)",
-                    WebkitBackdropFilter: "blur(28px) saturate(180%)",
-                    border: "1px solid rgba(255,255,255,0.2)",
-                    borderRadius: "var(--radius-xl)",
-                    padding: "1rem",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "0.25rem",
-                  }}
-                >
-                  {NAV_LINKS.map((link) => (
-                    <a
-                      key={link.href}
-                      href={link.href}
-                      onClick={() => setMenuOpen(false)}
-                      style={{
-                        color: "white",
-                        fontFamily: "var(--font-body)",
-                        fontSize: "1rem",
-                        fontWeight: 500,
-                        padding: "0.875rem 1.25rem",
-                        borderRadius: "var(--radius-md)",
-                        display: "block",
-                        transition: "background 200ms",
-                        textDecoration: "none",
-                      }}
-                      onMouseEnter={(e) => {
-                        (e.currentTarget as HTMLElement).style.background =
-                          "rgba(255,255,255,0.1)";
-                      }}
-                      onMouseLeave={(e) => {
-                        (e.currentTarget as HTMLElement).style.background = "transparent";
-                      }}
-                    >
-                      {isEn ? link.labelEn : link.label}
-                    </a>
-                  ))}
-                  <div style={{ marginTop: "0.5rem", padding: "0 0.25rem" }}>
-                    <GlassButton
-                      variant="orange"
-                      size="md"
-                      href="#devis"
-                      style={{ width: "100%", justifyContent: "center" }}
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      {isEn ? "Get a quote" : "Demander un devis"}
-                    </GlassButton>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.header>
-          </div>
-        )}
-      </AnimatePresence>
+          {/* Mobile dropdown */}
+          <AnimatePresence>
+            {menuOpen && (
+              <motion.div
+                initial={{ opacity: 0, y: -12, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -12, scale: 0.97 }}
+                transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                style={{
+                  marginTop: "0.5rem",
+                  background: "rgba(10,61,50,0.9)",
+                  backdropFilter: "blur(28px) saturate(180%)",
+                  WebkitBackdropFilter: "blur(28px) saturate(180%)",
+                  border: "1px solid rgba(255,255,255,0.2)",
+                  borderRadius: "var(--radius-xl)",
+                  padding: "1rem",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "0.25rem",
+                }}
+              >
+                {NAV_LINKS.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setMenuOpen(false)}
+                    style={{
+                      color: "white",
+                      fontFamily: "var(--font-body)",
+                      fontSize: "1rem",
+                      fontWeight: 500,
+                      padding: "0.875rem 1.25rem",
+                      borderRadius: "var(--radius-md)",
+                      display: "block",
+                      transition: "background 200ms",
+                      textDecoration: "none",
+                    }}
+                    onMouseEnter={(e) => {
+                      (e.currentTarget as HTMLElement).style.background =
+                        "rgba(255,255,255,0.1)";
+                    }}
+                    onMouseLeave={(e) => {
+                      (e.currentTarget as HTMLElement).style.background = "transparent";
+                    }}
+                  >
+                    {isEn ? link.labelEn : link.label}
+                  </a>
+                ))}
+                <div style={{ marginTop: "0.5rem", padding: "0 0.25rem" }}>
+                  <GlassButton
+                    variant="orange"
+                    size="md"
+                    href="#devis"
+                    style={{ width: "100%", justifyContent: "center" }}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    {isEn ? "Get a quote" : "Demander un devis"}
+                  </GlassButton>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
-      <style>{`
-        .nav-links-desktop { display: flex; }
-        .nav-cta-desktop { display: inline-flex; }
-        .locale-toggle { display: block; }
-        .burger-btn { display: none; }
-        @media (max-width: 767px) {
-          .nav-links-desktop { display: none !important; }
-          .nav-cta-desktop { display: none !important; }
-          .locale-toggle { display: none !important; }
-          .burger-btn { display: flex !important; }
-        }
-      `}</style>
+      {/* Responsive styles moved to globals.css */}
     </>
   );
 }

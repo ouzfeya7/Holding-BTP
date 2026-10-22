@@ -112,14 +112,7 @@ export function MobileActionBar({ locale }: MobileActionBarProps) {
         {isEn ? "Quote" : "Devis"}
       </a>
 
-      {/* Only show on mobile */}
-      <style>{`
-        @media (min-width: 768px) {
-          [role="navigation"][aria-label="Actions rapides"] {
-            display: none !important;
-          }
-        }
-      `}</style>
+      {/* Responsive styles moved to globals.css */}
     </div>
   );
 }

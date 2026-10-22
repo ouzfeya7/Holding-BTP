@@ -7,7 +7,7 @@ import { z } from "zod";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Reveal } from "@/components/ui/Reveal";
-import { CheckCircle, MessageCircle, ChevronRight, ChevronLeft } from "lucide-react";
+import { CheckCircle, MessageCircle, ChevronRight, ChevronLeft, AlertTriangle } from "lucide-react";
 import { BRAND, DEVIS_PROJECT_TYPES } from "@/content/site";
 import { fadeUp } from "@/lib/motion";
 
@@ -33,15 +33,23 @@ interface DevisProps {
 const STEPS = ["Votre projet", "Budget & délai", "Vos coordonnées"];
 const STEPS_EN = ["Your project", "Budget & timeline", "Your details"];
 
-const BUDGETS = [
-  "< 10 000 000 FCFA",
-  "10 – 30 000 000 FCFA",
-  "30 – 60 000 000 FCFA",
-  "60 – 100 000 000 FCFA",
-  "> 100 000 000 FCFA",
+const BUDGETS_FR = [
+  "< 10 000 000 FCFA (~15 000 €)",
+  "10 – 30 000 000 FCFA (~15k – 45k €)",
+  "30 – 60 000 000 FCFA (~45k – 90k €)",
+  "60 – 100 000 000 FCFA (~90k – 150k €)",
+  "> 100 000 000 FCFA (> 150 000 €)",
 ];
 
-const TIMELINES = [
+const BUDGETS_EN = [
+  "< 10,000,000 XOF (~$16,500 / 15,000 €)",
+  "10M – 30M XOF (~$16.5k – $50k)",
+  "30M – 60M XOF (~$50k – $100k)",
+  "60M – 100M XOF (~$100k – $165k)",
+  "> 100M XOF (> $165,000)",
+];
+
+const TIMELINES_FR = [
   "Dès que possible",
   "Dans 3 mois",
   "Dans 6 mois",
@@ -49,13 +57,24 @@ const TIMELINES = [
   "Pas encore défini",
 ];
 
+const TIMELINES_EN = [
+  "As soon as possible",
+  "Within 3 months",
+  "Within 6 months",
+  "Within 1 year",
+  "Not decided yet",
+];
+
 export function Devis({ locale }: DevisProps) {
   const isEn = locale === "en";
   const [step, setStep] = useState(0);
   const [success, setSuccess] = useState(false);
+  const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const steps = isEn ? STEPS_EN : STEPS;
+  const timelines = isEn ? TIMELINES_EN : TIMELINES_FR;
+  const budgets = isEn ? BUDGETS_EN : BUDGETS_FR;
 
   const {
     register,
@@ -84,15 +103,17 @@ export function Devis({ locale }: DevisProps) {
 
   const onSubmit = async (data: FormData) => {
     setLoading(true);
+    setError(false);
     try {
-      await fetch("/api/devis", {
+      const res = await fetch("/api/devis", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
+      if (!res.ok) throw new Error("Server error");
       setSuccess(true);
     } catch {
-      setSuccess(true); // Show success even on error for UX
+      setError(true);
     } finally {
       setLoading(false);
     }
@@ -337,7 +358,9 @@ export function Devis({ locale }: DevisProps) {
                                 ))}
                               </div>
                               {errors.projectType && (
-                                <p style={errorStyle}>{errors.projectType.message}</p>
+                                <p style={errorStyle}>
+                                  {isEn ? "Please select a project type" : errors.projectType.message}
+                                </p>
                               )}
                             </div>
 
@@ -359,7 +382,11 @@ export function Devis({ locale }: DevisProps) {
                                   placeholder="ex: Mbao, Dakar"
                                   style={inputStyle}
                                 />
-                                {errors.location && <p style={errorStyle}>{errors.location.message}</p>}
+                                {errors.location && (
+                                  <p style={errorStyle}>
+                                    {isEn ? "Please enter a location" : errors.location.message}
+                                  </p>
+                                )}
                               </div>
                             </div>
                           </motion.div>
@@ -377,7 +404,7 @@ export function Devis({ locale }: DevisProps) {
                             <div>
                               <label style={labelStyle}>{isEn ? "Indicative budget" : "Budget indicatif"}</label>
                               <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-                                {BUDGETS.map((b) => (
+                                {budgets.map((b) => (
                                   <button
                                     key={b}
                                     type="button"
@@ -411,7 +438,7 @@ export function Devis({ locale }: DevisProps) {
                             <div>
                               <label style={labelStyle}>{isEn ? "Desired timeline" : "Délai souhaité"}</label>
                               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem" }}>
-                                {TIMELINES.map((t) => (
+                                {timelines.map((t) => (
                                   <button
                                     key={t}
                                     type="button"
@@ -462,7 +489,11 @@ export function Devis({ locale }: DevisProps) {
                                   placeholder="Votre nom"
                                   style={inputStyle}
                                 />
-                                {errors.name && <p style={errorStyle}>{errors.name.message}</p>}
+                                {errors.name && (
+                                  <p style={errorStyle}>
+                                    {isEn ? "Your name is required" : errors.name.message}
+                                  </p>
+                                )}
                               </div>
                               <div>
                                 <label style={labelStyle}>{isEn ? "Phone" : "Téléphone"} *</label>
@@ -472,7 +503,11 @@ export function Devis({ locale }: DevisProps) {
                                   placeholder="+221 XX XXX XX XX"
                                   style={inputStyle}
                                 />
-                                {errors.phone && <p style={errorStyle}>{errors.phone.message}</p>}
+                                {errors.phone && (
+                                  <p style={errorStyle}>
+                                    {isEn ? "Please enter a valid phone number" : errors.phone.message}
+                                  </p>
+                                )}
                               </div>
                             </div>
                             <div>
@@ -483,7 +518,11 @@ export function Devis({ locale }: DevisProps) {
                                 placeholder="votre@email.com"
                                 style={inputStyle}
                               />
-                              {errors.email && <p style={errorStyle}>{errors.email.message}</p>}
+                              {errors.email && (
+                                <p style={errorStyle}>
+                                  {isEn ? "Please enter a valid email address" : errors.email.message}
+                                </p>
+                              )}
                             </div>
                             <div>
                               <label style={labelStyle}>
@@ -499,6 +538,30 @@ export function Devis({ locale }: DevisProps) {
                           </motion.div>
                         )}
                       </AnimatePresence>
+
+                      {/* Error banner */}
+                      {error && (
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "0.75rem",
+                            padding: "1rem 1.25rem",
+                            borderRadius: "var(--radius-md)",
+                            background: "rgba(232,105,43,0.15)",
+                            border: "1px solid rgba(232,105,43,0.3)",
+                            marginTop: "1rem",
+                          }}
+                          role="alert"
+                        >
+                          <AlertTriangle size={20} color="var(--orange-400)" style={{ flexShrink: 0 }} />
+                          <p style={{ color: "var(--orange-300)", fontSize: "0.875rem", lineHeight: 1.5 }}>
+                            {isEn
+                              ? "An error occurred. Please try again or contact us on WhatsApp."
+                              : "Une erreur est survenue. Réessayez ou contactez-nous sur WhatsApp."}
+                          </p>
+                        </div>
+                      )}
 
                       {/* Navigation */}
                       <div

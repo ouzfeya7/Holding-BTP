@@ -1,12 +1,11 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { GlassCard } from "@/components/ui/GlassCard";
-import { Reveal, RevealItem } from "@/components/ui/Reveal";
-import { X, ZoomIn } from "lucide-react";
+import { Reveal } from "@/components/ui/Reveal";
+import { X, ZoomIn, ChevronLeft, ChevronRight } from "lucide-react";
 import { PROJECTS } from "@/content/site";
-import { fadeUp, staggerContainerFast } from "@/lib/motion";
 
 const FILTERS = ["Tous", "Villa", "Gros Œuvres", "Rénovation"] as const;
 const FILTERS_EN = ["All", "Villa", "Structural works", "Renovation"] as const;
@@ -32,6 +31,37 @@ export function Realisations({ locale }: RealisationsProps) {
           if (label === "Rénovation" || label === "Renovation") return p.type === "Rénovation";
           return true;
         });
+
+  const nextProject = useCallback(() => {
+    setLightbox((prev) => (prev !== null ? (prev + 1) % PROJECTS.length : null));
+  }, []);
+
+  const prevProject = useCallback(() => {
+    setLightbox((prev) => (prev !== null ? (prev - 1 + PROJECTS.length) % PROJECTS.length : null));
+  }, []);
+
+  // Keyboard navigation & body scroll lock
+  useEffect(() => {
+    if (lightbox === null) return;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setLightbox(null);
+      } else if (e.key === "ArrowRight") {
+        nextProject();
+      } else if (e.key === "ArrowLeft") {
+        prevProject();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [lightbox, nextProject, prevProject]);
 
   return (
     <section id="realisations" className="section-pad" style={{ background: "var(--teal-50)" }}>
@@ -77,6 +107,8 @@ export function Realisations({ locale }: RealisationsProps) {
         {/* Filter bar */}
         <Reveal>
           <div
+            role="tablist"
+            aria-label={isEn ? "Filter projects" : "Filtrer les réalisations"}
             style={{
               display: "flex",
               gap: "0.5rem",
@@ -88,6 +120,8 @@ export function Realisations({ locale }: RealisationsProps) {
             {filters.map((f, i) => (
               <button
                 key={f}
+                role="tab"
+                aria-selected={activeFilter === i}
                 onClick={() => setActiveFilter(i)}
                 style={{
                   padding: "0.5rem 1.25rem",
@@ -98,13 +132,10 @@ export function Realisations({ locale }: RealisationsProps) {
                   cursor: "pointer",
                   transition: "all 200ms var(--ease-smooth)",
                   border: "1px solid",
-                  minHeight: 44,
-                  background:
-                    activeFilter === i
-                      ? "var(--teal-800)"
-                      : "rgba(255,255,255,0.7)",
+                  background: activeFilter === i ? "var(--teal-800)" : "white",
                   color: activeFilter === i ? "white" : "var(--teal-800)",
                   borderColor: activeFilter === i ? "var(--teal-800)" : "rgba(14,90,75,0.2)",
+                  boxShadow: activeFilter === i ? "0 4px 12px rgba(14,90,75,0.2)" : "none",
                 }}
               >
                 {f}
@@ -133,7 +164,17 @@ export function Realisations({ locale }: RealisationsProps) {
                 transition={{ duration: 0.3, delay: i * 0.05 }}
               >
                 <GlassCard
+                  role="button"
+                  tabIndex={0}
+                  aria-haspopup="dialog"
+                  aria-label={`${project.title} - ${project.location} (${project.type})`}
                   onClick={() => setLightbox(PROJECTS.indexOf(project))}
+                  onKeyDown={(e: React.KeyboardEvent<HTMLDivElement>) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setLightbox(PROJECTS.indexOf(project));
+                    }
+                  }}
                   style={{
                     overflow: "hidden",
                     background: "white",
@@ -218,13 +259,16 @@ export function Realisations({ locale }: RealisationsProps) {
         </motion.div>
       </div>
 
-      {/* Lightbox */}
+      {/* Lightbox accessible */}
       <AnimatePresence>
         {lightbox !== null && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={PROJECTS[lightbox].title}
             style={{
               position: "fixed",
               inset: 0,
@@ -246,10 +290,11 @@ export function Realisations({ locale }: RealisationsProps) {
               style={{
                 position: "relative",
                 width: "100%",
-                maxWidth: "900px",
+                maxWidth: "920px",
                 borderRadius: "var(--radius-xl)",
                 overflow: "hidden",
                 background: "var(--teal-950)",
+                boxShadow: "0 25px 60px rgba(0,0,0,0.5)",
               }}
               onClick={(e) => e.stopPropagation()}
             >
@@ -259,24 +304,102 @@ export function Realisations({ locale }: RealisationsProps) {
                   alt={PROJECTS[lightbox].title}
                   fill
                   style={{ objectFit: "cover" }}
-                  sizes="900px"
+                  sizes="920px"
+                  priority
                 />
               </div>
-              <div style={{ padding: "1.5rem 2rem" }}>
-                <h3
-                  style={{
-                    fontFamily: "var(--font-display)",
-                    fontWeight: 700,
-                    color: "white",
-                    marginBottom: "0.25rem",
-                  }}
-                >
-                  {PROJECTS[lightbox].title}
-                </h3>
-                <p style={{ color: "rgba(255,255,255,0.6)", fontSize: "0.875rem" }}>
-                  {PROJECTS[lightbox].location}
-                </p>
+
+              {/* Prev / Next buttons */}
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  prevProject();
+                }}
+                style={{
+                  position: "absolute",
+                  left: "1rem",
+                  top: "calc(50% - 24px)",
+                  width: 44,
+                  height: 44,
+                  borderRadius: "50%",
+                  background: "rgba(6,30,25,0.7)",
+                  backdropFilter: "blur(8px)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  border: "1px solid rgba(255,255,255,0.2)",
+                  color: "white",
+                  cursor: "pointer",
+                  transition: "transform 150ms",
+                }}
+                aria-label={isEn ? "Previous project" : "Projet précédent"}
+              >
+                <ChevronLeft size={22} />
+              </button>
+
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  nextProject();
+                }}
+                style={{
+                  position: "absolute",
+                  right: "1rem",
+                  top: "calc(50% - 24px)",
+                  width: 44,
+                  height: 44,
+                  borderRadius: "50%",
+                  background: "rgba(6,30,25,0.7)",
+                  backdropFilter: "blur(8px)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  border: "1px solid rgba(255,255,255,0.2)",
+                  color: "white",
+                  cursor: "pointer",
+                  transition: "transform 150ms",
+                }}
+                aria-label={isEn ? "Next project" : "Projet suivant"}
+              >
+                <ChevronRight size={22} />
+              </button>
+
+              {/* Footer info & close */}
+              <div
+                style={{
+                  padding: "1.25rem 2rem",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  background: "rgba(6,30,25,0.95)",
+                  borderTop: "1px solid rgba(255,255,255,0.1)",
+                }}
+              >
+                <div>
+                  <h3
+                    style={{
+                      fontFamily: "var(--font-display)",
+                      fontWeight: 700,
+                      color: "white",
+                      fontSize: "1.25rem",
+                      marginBottom: "0.25rem",
+                    }}
+                  >
+                    {PROJECTS[lightbox].title}
+                  </h3>
+                  <p style={{ color: "var(--teal-300)", fontSize: "0.875rem" }}>
+                    📍 {PROJECTS[lightbox].location} &nbsp;•&nbsp;{" "}
+                    <span style={{ color: "var(--orange-400)", fontWeight: 600 }}>
+                      {PROJECTS[lightbox].type}
+                    </span>
+                  </p>
+                </div>
+                <div style={{ color: "rgba(255,255,255,0.5)", fontSize: "0.85rem" }}>
+                  {lightbox + 1} / {PROJECTS.length}
+                </div>
               </div>
+
+              {/* Close button */}
               <button
                 onClick={() => setLightbox(null)}
                 style={{
@@ -286,17 +409,18 @@ export function Realisations({ locale }: RealisationsProps) {
                   width: 40,
                   height: 40,
                   borderRadius: "50%",
-                  background: "rgba(255,255,255,0.15)",
+                  background: "rgba(6,30,25,0.75)",
                   backdropFilter: "blur(8px)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   border: "1px solid rgba(255,255,255,0.2)",
                   cursor: "pointer",
+                  color: "white",
                 }}
-                aria-label="Fermer"
+                aria-label={isEn ? "Close preview (Escape)" : "Fermer l'aperçu (Échap)"}
               >
-                <X size={18} color="white" />
+                <X size={18} />
               </button>
             </motion.div>
           </motion.div>

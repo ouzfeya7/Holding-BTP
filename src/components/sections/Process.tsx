@@ -182,23 +182,7 @@ export function Process({ locale }: ProcessProps) {
         </div>
       </div>
 
-      {/* Mobile timeline override */}
-      <style>{`
-        @media (max-width: 767px) {
-          .timeline-line { display: none; }
-          .phase-row {
-            grid-template-columns: 1fr !important;
-            gap: 1rem !important;
-          }
-          .phase-left, .phase-right {
-            text-align: left !important;
-            opacity: 1 !important;
-            pointer-events: auto !important;
-          }
-          .phase-left { order: 2; }
-          .phase-right { order: 2; }
-        }
-      `}</style>
+      {/* Mobile timeline override — styles in globals.css */}
     </section>
   );
 }

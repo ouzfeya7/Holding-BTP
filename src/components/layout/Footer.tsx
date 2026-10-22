@@ -76,7 +76,7 @@ export function Footer({ locale }: FooterProps) {
               {NAV_LINKS.map((link) => (
                 <li key={link.href}>
                   <a
-                    href={link.href}
+                    href={`/${locale}${link.href}`}
                     style={{
                       color: "rgba(255,255,255,0.65)",
                       fontSize: "0.9rem",
@@ -197,12 +197,7 @@ export function Footer({ locale }: FooterProps) {
           </div>
         </div>
       </div>
-
-      <style>{`
-        @media (max-width: 639px) {
-          .footer-brand { grid-column: span 1 !important; }
-        }
-      `}</style>
+      {/* Responsive styles moved to globals.css */}
     </footer>
   );
 }

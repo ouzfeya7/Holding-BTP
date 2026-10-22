@@ -30,18 +30,7 @@ export default async function HomePage({
       </main>
       <Footer locale={locale} />
       <MobileActionBar locale={locale} />
-
-      {/* Global ripple animation */}
-      <style>{`
-        @keyframes ripple-expand {
-          0% { width: 0; height: 0; opacity: 0.6; }
-          100% { width: 400px; height: 400px; opacity: 0; }
-        }
-        /* Add bottom padding for mobile action bar */
-        @media (max-width: 767px) {
-          main { padding-bottom: 72px; }
-        }
-      `}</style>
+      {/* Global styles (ripple, mobile padding) moved to globals.css */}
     </>
   );
 }

@@ -3,12 +3,9 @@
    Global CSS with design tokens and base styles
    ============================================================ */
 
-/* Fonts must be imported first (CSS spec) */
-@import url("https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap");
-
 @import "tailwindcss";
 
-/* Fonts loaded above */
+/* Fonts loaded via next/font/google in src/lib/fonts.ts (optimal preload + swap) */
 
 /* ── Design Tokens ────────────────────────────────────────── */
 :root {
@@ -293,19 +290,19 @@ button {
 }
 
 .caustic-layer {
-  animation: caustic-drift 18s ease-in-out infinite;
-  will-change: transform, opacity;
+  animation: caustic-drift 22s ease-in-out infinite;
+  transform: translate3d(0, 0, 0);
 }
 .caustic-layer-2 {
-  animation: caustic-drift-2 24s ease-in-out infinite;
-  will-change: transform, opacity;
+  animation: caustic-drift-2 28s ease-in-out infinite;
+  transform: translate3d(0, 0, 0);
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (max-width: 768px), (prefers-reduced-motion: reduce) {
   .caustic-layer,
   .caustic-layer-2 {
     animation: none;
-    opacity: 0.5;
+    opacity: 0.35;
   }
 }
 
@@ -348,4 +345,62 @@ button {
   background: var(--orange-500);
   border-radius: var(--radius-full);
   transition: width 0.4s var(--ease-smooth);
+}
+
+/* ── Component responsive rules ────────────────────────────
+   Moved from inline <style> tags in JSX components          */
+
+/* Navbar */
+.nav-links-desktop { display: flex; }
+.nav-cta-desktop { display: inline-flex; }
+.locale-toggle { display: block !important; }
+.burger-btn { display: none !important; }
+
+@media (max-width: 767px) {
+  .nav-links-desktop { display: none !important; }
+  .nav-cta-desktop { display: none !important; }
+  .locale-toggle { display: none !important; }
+  .burger-btn { display: flex !important; }
+}
+
+/* MobileActionBar — visible only on mobile */
+@media (min-width: 768px) {
+  [role="navigation"][aria-label="Actions rapides"] {
+    display: none !important;
+  }
+}
+
+/* Footer brand column */
+@media (max-width: 639px) {
+  .footer-brand { grid-column: span 1 !important; }
+}
+
+/* Process timeline */
+@media (max-width: 767px) {
+  .timeline-line { display: none; }
+  .process-phase-card { text-align: center; }
+  .phase-row {
+    grid-template-columns: 1fr !important;
+    gap: 1rem !important;
+  }
+  .phase-left, .phase-right {
+    text-align: left !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  .phase-left { order: 2; }
+  .phase-right { order: 2; }
+  /* Bottom padding for mobile action bar */
+  main { padding-bottom: 72px; }
+}
+
+/* Hero reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .hero-video { display: none !important; }
+}
+
+/* ── Ripple animation ────────────────────────────────────── */
+@keyframes ripple-expand {
+  0% { width: 0; height: 0; opacity: 0.6; }
+  100% { width: 400px; height: 400px; opacity: 0; }
 }

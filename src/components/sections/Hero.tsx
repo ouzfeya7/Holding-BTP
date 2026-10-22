@@ -43,14 +43,10 @@ export function Hero({ locale }: HeroProps) {
         style={{ y: bgY, position: "absolute", inset: 0, scale: 1.08 }}
         aria-hidden="true"
       >
-        {/* 4K video — autoplay, muted, loop, playsInline required for mobile */}
-        <video
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          poster="/images/hero.jpg"
+        {/* Static image — always visible as base layer */}
+        <img
+          src="/images/hero.jpg"
+          alt=""
           style={{
             position: "absolute",
             inset: 0,
@@ -59,20 +55,28 @@ export function Hero({ locale }: HeroProps) {
             objectFit: "cover",
             objectPosition: "center",
           }}
-          /* aria-hidden on parent div covers this */
+        />
+        {/* Video overlay — plays on top of image when available */}
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          poster="/images/hero.jpg"
+          className="hero-video"
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: "center",
+          }}
         >
-          {/* WebM first (better compression), MP4 as universal fallback */}
           <source src="/videos/hero.webm" type="video/webm" />
           <source src="/videos/hero.mp4" type="video/mp4" />
         </video>
-
-        {/* Static image fallback — shown when video can't play
-            (reduced motion preference) */}
-        <style>{`
-          @media (prefers-reduced-motion: reduce) {
-            .hero-video { display: none !important; }
-          }
-        `}</style>
       </motion.div>
 
       {/* ── Gradient scrim for legibility ────────────────────── */}
