@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useForm } from "react-hook-form";
+import { useForm, FieldErrors } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { GlassButton } from "@/components/ui/GlassButton";
@@ -9,7 +9,6 @@ import { GlassCard } from "@/components/ui/GlassCard";
 import { Reveal } from "@/components/ui/Reveal";
 import { CheckCircle, MessageCircle, ChevronRight, ChevronLeft, AlertTriangle } from "lucide-react";
 import { BRAND, DEVIS_PROJECT_TYPES } from "@/content/site";
-import { fadeUp } from "@/lib/motion";
 
 const schema = z.object({
   projectType: z.string().min(1, "Sélectionnez un type de projet"),
@@ -18,8 +17,8 @@ const schema = z.object({
   budget: z.string().optional(),
   timeline: z.string().optional(),
   name: z.string().min(2, "Votre nom est requis"),
-  phone: z.string().min(8, "Numéro invalide"),
-  email: z.string().email("Email invalide").optional().or(z.literal("")),
+  phone: z.string().min(8, "Numéro de téléphone requis (au moins 8 chiffres)"),
+  email: z.string().trim().email("Email invalide").optional().or(z.literal("")),
   message: z.string().optional(),
   honeypot: z.string().max(0, "Spam detected").optional(),
 });
@@ -70,6 +69,7 @@ export function Devis({ locale }: DevisProps) {
   const [step, setStep] = useState(0);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState(false);
+  const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const steps = isEn ? STEPS_EN : STEPS;
@@ -91,19 +91,39 @@ export function Devis({ locale }: DevisProps) {
 
   const waLink = `${BRAND.whatsapp}?text=${encodeURIComponent(BRAND.whatsappMessage)}`;
 
+  const handleTabClick = (targetIndex: number) => {
+    setErrorBanner(null);
+    setStep(targetIndex);
+  };
+
   const nextStep = async () => {
+    setErrorBanner(null);
     const fieldsToValidate: (keyof FormData)[][] = [
-      ["projectType", "surface", "location"],
-      ["budget", "timeline"],
-      ["name", "phone", "email"],
+      ["projectType", "location"],
+      [],
+      ["name", "phone"],
     ];
-    const valid = await trigger(fieldsToValidate[step] as (keyof FormData)[]);
-    if (valid) setStep((s) => Math.min(s + 1, 2));
+    const fields = fieldsToValidate[step];
+    if (fields && fields.length > 0) {
+      const valid = await trigger(fields);
+      if (!valid) {
+        if (step === 0) {
+          setErrorBanner(
+            isEn
+              ? "Please select a project type and specify the location."
+              : "Veuillez sélectionner un type de projet et indiquer la localisation."
+          );
+        }
+        return;
+      }
+    }
+    setStep((s) => Math.min(s + 1, 2));
   };
 
   const onSubmit = async (data: FormData) => {
     setLoading(true);
     setError(false);
+    setErrorBanner(null);
     try {
       const res = await fetch("/api/devis", {
         method: "POST",
@@ -116,6 +136,24 @@ export function Devis({ locale }: DevisProps) {
       setError(true);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const onFormError = (formErrors: FieldErrors<FormData>) => {
+    if (formErrors.projectType || formErrors.location) {
+      setStep(0);
+      setErrorBanner(
+        isEn
+          ? "Please select a project type and specify the location before submitting."
+          : "Veuillez sélectionner un type de projet et préciser la localisation avant d'envoyer."
+      );
+    } else if (formErrors.name || formErrors.phone || formErrors.email) {
+      setStep(2);
+      setErrorBanner(
+        isEn
+          ? "Please check your contact details (name and phone are required)."
+          : "Veuillez vérifier vos coordonnées (nom et téléphone sont obligatoires)."
+      );
     }
   };
 
@@ -135,7 +173,7 @@ export function Devis({ locale }: DevisProps) {
 
   const labelStyle = {
     display: "block",
-    color: "rgba(255,255,255,0.8)",
+    color: "rgba(255,255,255,0.85)",
     fontWeight: 600,
     fontSize: "0.875rem",
     marginBottom: "0.5rem",
@@ -145,6 +183,7 @@ export function Devis({ locale }: DevisProps) {
     color: "var(--orange-400)",
     fontSize: "0.8rem",
     marginTop: "0.25rem",
+    fontWeight: 500,
   } as React.CSSProperties;
 
   return (
@@ -257,10 +296,10 @@ export function Devis({ locale }: DevisProps) {
                     </h3>
                     <p style={{ color: "rgba(255,255,255,0.65)", marginBottom: "2rem", lineHeight: 1.6 }}>
                       {isEn
-                        ? "We will contact you within 48 hours. You can also reach us on WhatsApp."
-                        : "Nous vous contacterons dans les 48h. Vous pouvez aussi nous joindre directement sur WhatsApp."}
+                        ? "Thank you! Our engineering team will review your request and get back to you within 48 business hours."
+                        : "Merci ! Notre équipe étudie votre demande et vous contacte sous 48h ouvrées avec un premier chiffrage."}
                     </p>
-                    <GlassButton variant="glass" size="md" href={waLink}>
+                    <GlassButton variant="orange" size="lg" href={waLink}>
                       <MessageCircle size={18} />
                       WhatsApp
                     </GlassButton>
@@ -268,33 +307,73 @@ export function Devis({ locale }: DevisProps) {
                 </motion.div>
               ) : (
                 <motion.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                  {/* Progress bar */}
+                  {/* Progress bar and clickable step buttons */}
                   <div style={{ marginBottom: "2rem" }}>
                     <div
+                      role="tablist"
+                      aria-label={isEn ? "Quote form steps" : "Étapes du formulaire de devis"}
                       style={{
                         display: "flex",
                         justifyContent: "space-between",
-                        marginBottom: "0.75rem",
+                        gap: "0.5rem",
+                        marginBottom: "1rem",
+                        flexWrap: "wrap",
                       }}
                     >
                       {steps.map((s, i) => (
-                        <span
+                        <button
                           key={s}
+                          type="button"
+                          role="tab"
+                          aria-selected={i === step}
+                          onClick={() => handleTabClick(i)}
                           style={{
-                            color: i <= step ? "white" : "rgba(255,255,255,0.4)",
-                            fontWeight: i === step ? 700 : 400,
-                            fontSize: "0.8rem",
-                            transition: "color 300ms",
+                            background: i === step ? "rgba(232,105,43,0.18)" : "transparent",
+                            border: i === step ? "1px solid rgba(232,105,43,0.45)" : "1px solid transparent",
+                            borderRadius: "var(--radius-full)",
+                            padding: "0.4rem 0.85rem",
+                            cursor: "pointer",
+                            color: i === step ? "var(--orange-400)" : i < step ? "white" : "rgba(255,255,255,0.45)",
+                            fontWeight: i === step ? 700 : 500,
+                            fontSize: "0.85rem",
+                            transition: "all 200ms ease",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "0.5rem",
                           }}
                         >
-                          {s}
-                        </span>
+                          <span
+                            style={{
+                              width: 22,
+                              height: 22,
+                              borderRadius: "50%",
+                              background:
+                                i === step
+                                  ? "var(--orange-500)"
+                                  : i < step
+                                  ? "var(--teal-500)"
+                                  : "rgba(255,255,255,0.12)",
+                              color: "white",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              fontSize: "0.75rem",
+                              fontWeight: 700,
+                            }}
+                          >
+                            {i < step ? "✓" : i + 1}
+                          </span>
+                          <span>{s}</span>
+                        </button>
                       ))}
                     </div>
                     <div className="progress-bar">
                       <div
                         className="progress-fill"
-                        style={{ width: `${((step + 1) / steps.length) * 100}%` }}
+                        style={{
+                          width: `${((step + 1) / steps.length) * 100}%`,
+                          transition: "width 300ms ease-out",
+                        }}
                       />
                     </div>
                   </div>
@@ -307,12 +386,34 @@ export function Devis({ locale }: DevisProps) {
                       backdropFilter: "none",
                     }}
                   >
-                    <form onSubmit={handleSubmit(onSubmit)}>
+                    <form onSubmit={handleSubmit(onSubmit, onFormError)}>
                       {/* Honeypot (anti-spam) */}
                       <input {...register("honeypot")} type="text" style={{ display: "none" }} tabIndex={-1} aria-hidden="true" />
 
+                      {/* Error banner */}
+                      {errorBanner && (
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "0.75rem",
+                            padding: "0.875rem 1.25rem",
+                            borderRadius: "var(--radius-md)",
+                            background: "rgba(232,105,43,0.2)",
+                            border: "1px solid rgba(232,105,43,0.45)",
+                            marginBottom: "1.5rem",
+                          }}
+                          role="alert"
+                        >
+                          <AlertTriangle size={20} color="var(--orange-400)" style={{ flexShrink: 0 }} />
+                          <p style={{ color: "var(--orange-300)", fontSize: "0.875rem", margin: 0, fontWeight: 500 }}>
+                            {errorBanner}
+                          </p>
+                        </div>
+                      )}
+
                       <AnimatePresence mode="wait">
-                        {/* STEP 0 */}
+                        {/* STEP 0: VOTRE PROJET */}
                         {step === 0 && (
                           <motion.div
                             key="step0"
@@ -330,7 +431,10 @@ export function Devis({ locale }: DevisProps) {
                                   <button
                                     key={t.value}
                                     type="button"
-                                    onClick={() => setValue("projectType", t.value)}
+                                    onClick={() => {
+                                      setValue("projectType", t.value, { shouldValidate: true });
+                                      setErrorBanner(null);
+                                    }}
                                     style={{
                                       padding: "0.75rem 1rem",
                                       borderRadius: "var(--radius-md)",
@@ -366,11 +470,11 @@ export function Devis({ locale }: DevisProps) {
 
                             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
                               <div>
-                                <label style={labelStyle}>{isEn ? "Area (m²)" : "Surface (m²)"}</label>
+                                <label style={labelStyle}>{isEn ? "Area (m²)" : "Superficie (m²)"}</label>
                                 <input
                                   {...register("surface")}
-                                  type="number"
-                                  placeholder="ex: 150"
+                                  type="text"
+                                  placeholder="ex : 150"
                                   style={inputStyle}
                                 />
                               </div>
@@ -379,8 +483,9 @@ export function Devis({ locale }: DevisProps) {
                                 <input
                                   {...register("location")}
                                   type="text"
-                                  placeholder="ex: Mbao, Dakar"
+                                  placeholder="ex : Mbao, Dakar"
                                   style={inputStyle}
+                                  onChange={() => setErrorBanner(null)}
                                 />
                                 {errors.location && (
                                   <p style={errorStyle}>
@@ -392,7 +497,7 @@ export function Devis({ locale }: DevisProps) {
                           </motion.div>
                         )}
 
-                        {/* STEP 1 */}
+                        {/* STEP 1: BUDGET & DÉLAI */}
                         {step === 1 && (
                           <motion.div
                             key="step1"
@@ -408,7 +513,10 @@ export function Devis({ locale }: DevisProps) {
                                   <button
                                     key={b}
                                     type="button"
-                                    onClick={() => setValue("budget", b)}
+                                    onClick={() => {
+                                      setValue("budget", b, { shouldValidate: true });
+                                      setErrorBanner(null);
+                                    }}
                                     style={{
                                       padding: "0.75rem 1rem",
                                       borderRadius: "var(--radius-md)",
@@ -442,25 +550,30 @@ export function Devis({ locale }: DevisProps) {
                                   <button
                                     key={t}
                                     type="button"
-                                    onClick={() => setValue("timeline", t)}
+                                    onClick={() => {
+                                      setValue("timeline", t, { shouldValidate: true });
+                                      setErrorBanner(null);
+                                    }}
                                     style={{
-                                      padding: "0.625rem 0.875rem",
+                                      padding: "0.75rem",
                                       borderRadius: "var(--radius-md)",
                                       border: "1px solid",
                                       cursor: "pointer",
                                       fontFamily: "var(--font-body)",
-                                      fontSize: "0.8rem",
+                                      fontSize: "0.85rem",
                                       fontWeight: 500,
-                                      textAlign: "center",
+                                      textAlign: "left",
                                       transition: "all 200ms",
                                       minHeight: 44,
                                       background:
                                         selectedTimeline === t
-                                          ? "rgba(14,90,75,0.4)"
+                                          ? "rgba(232,105,43,0.2)"
                                           : "rgba(255,255,255,0.05)",
                                       color: selectedTimeline === t ? "white" : "rgba(255,255,255,0.7)",
                                       borderColor:
-                                        selectedTimeline === t ? "var(--teal-400)" : "rgba(255,255,255,0.12)",
+                                        selectedTimeline === t
+                                          ? "var(--orange-500)"
+                                          : "rgba(255,255,255,0.12)",
                                     }}
                                   >
                                     {t}
@@ -471,7 +584,7 @@ export function Devis({ locale }: DevisProps) {
                           </motion.div>
                         )}
 
-                        {/* STEP 2 */}
+                        {/* STEP 2: VOS COORDONNÉES */}
                         {step === 2 && (
                           <motion.div
                             key="step2"
@@ -486,8 +599,9 @@ export function Devis({ locale }: DevisProps) {
                                 <input
                                   {...register("name")}
                                   type="text"
-                                  placeholder="Votre nom"
+                                  placeholder={isEn ? "Your name" : "Votre nom"}
                                   style={inputStyle}
+                                  onChange={() => setErrorBanner(null)}
                                 />
                                 {errors.name && (
                                   <p style={errorStyle}>
@@ -502,6 +616,7 @@ export function Devis({ locale }: DevisProps) {
                                   type="tel"
                                   placeholder="+221 XX XXX XX XX"
                                   style={inputStyle}
+                                  onChange={() => setErrorBanner(null)}
                                 />
                                 {errors.phone && (
                                   <p style={errorStyle}>
@@ -517,6 +632,7 @@ export function Devis({ locale }: DevisProps) {
                                 type="email"
                                 placeholder="votre@email.com"
                                 style={inputStyle}
+                                onChange={() => setErrorBanner(null)}
                               />
                               {errors.email && (
                                 <p style={errorStyle}>
@@ -539,7 +655,7 @@ export function Devis({ locale }: DevisProps) {
                         )}
                       </AnimatePresence>
 
-                      {/* Error banner */}
+                      {/* Server Error banner */}
                       {error && (
                         <div
                           style={{
@@ -550,20 +666,20 @@ export function Devis({ locale }: DevisProps) {
                             borderRadius: "var(--radius-md)",
                             background: "rgba(232,105,43,0.15)",
                             border: "1px solid rgba(232,105,43,0.3)",
-                            marginTop: "1rem",
+                            marginTop: "1.25rem",
                           }}
                           role="alert"
                         >
                           <AlertTriangle size={20} color="var(--orange-400)" style={{ flexShrink: 0 }} />
-                          <p style={{ color: "var(--orange-300)", fontSize: "0.875rem", lineHeight: 1.5 }}>
+                          <p style={{ color: "var(--orange-300)", fontSize: "0.875rem", lineHeight: 1.5, margin: 0 }}>
                             {isEn
-                              ? "An error occurred. Please try again or contact us on WhatsApp."
-                              : "Une erreur est survenue. Réessayez ou contactez-nous sur WhatsApp."}
+                              ? "An error occurred. Please try again or contact us directly on WhatsApp."
+                              : "Une erreur est survenue. Réessayez ou contactez-nous directement sur WhatsApp."}
                           </p>
                         </div>
                       )}
 
-                      {/* Navigation */}
+                      {/* Navigation buttons */}
                       <div
                         style={{
                           display: "flex",
@@ -577,7 +693,10 @@ export function Devis({ locale }: DevisProps) {
                           <GlassButton
                             variant="ghost"
                             size="md"
-                            onClick={() => setStep((s) => s - 1)}
+                            onClick={() => {
+                              setErrorBanner(null);
+                              setStep((s) => s - 1);
+                            }}
                             style={{ color: "rgba(255,255,255,0.7)", borderColor: "rgba(255,255,255,0.2)" }}
                           >
                             <ChevronLeft size={18} />
@@ -601,7 +720,7 @@ export function Devis({ locale }: DevisProps) {
                             id="devis-submit"
                           >
                             {loading
-                              ? isEn ? "Sending..." : "Envoi..."
+                              ? isEn ? "Sending..." : "Envoi en cours..."
                               : isEn ? "Send my request" : "Envoyer ma demande"}
                           </GlassButton>
                         )}
