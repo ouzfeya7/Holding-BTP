@@ -43,7 +43,7 @@ export async function POST(request: Request) {
   try {
     await resend.emails.send({
       from: "Génie Holding BTP <onboarding@resend.dev>",
-      to: ["fayette0103@gmail.com"],
+      to: ["Genieholdingbtp@gmail.com", "fayette0103@gmail.com"],
       subject: `📋 Nouvelle demande de devis — ${data.projectType}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #f9f9f9; padding: 24px; border-radius: 12px;">
@@ -111,7 +111,7 @@ export async function POST(request: Request) {
           </div>` : ""}
 
           <div style="text-align: center; padding: 16px; background: #e8692b; border-radius: 8px;">
-            <a href="https://wa.me/221773469616?text=Bonjour+${encodeURIComponent(data.name)}%2C+j%27ai+bien+reçu+votre+demande+de+devis..."
+            <a href="https://wa.me/221776212059?text=Bonjour+${encodeURIComponent(data.name)}%2C+j%27ai+bien+reçu+votre+demande+de+devis..."
                style="color: white; text-decoration: none; font-weight: bold; font-size: 15px;">
               📲 Répondre via WhatsApp
             </a>
