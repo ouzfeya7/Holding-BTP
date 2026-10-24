@@ -7,6 +7,8 @@ import { sora, inter } from "@/lib/fonts";
 import { BRAND } from "@/content/site";
 import "@/app/globals.css";
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://holding-btp.vercel.app";
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
@@ -20,27 +22,59 @@ export async function generateMetadata({
   const isEn = locale === "en";
 
   return {
+    metadataBase: new URL(siteUrl),
     title: {
-      default: "Génie Holding BTP SUARL — Votre projet sur mesure",
+      default: isEn
+        ? "Génie Holding BTP SUARL — Construction Company in Dakar, Senegal"
+        : "Génie Holding BTP SUARL — Entreprise de Construction & BTP Dakar",
       template: "%s | Génie Holding BTP",
     },
     description: isEn
-      ? "Construction, renovation and civil engineering in Dakar, Senegal. Your project, tailored. Contact us for a free quote."
-      : "Construction, rénovation et génie civil à Dakar, Sénégal. Votre projet sur mesure. Contactez-nous pour un devis gratuit.",
+      ? "Construction, renovation and civil engineering company in Dakar, Senegal. Tailored projects, 10-year warranty, diaspora live tracking. Request your free quote."
+      : "Entreprise de BTP, construction gros œuvre, rénovation et génie civil à Dakar, Sénégal. Votre projet sur mesure, garantie décennale, suivi diaspora. Devis sous 48h.",
     keywords: isEn
-      ? ["construction", "renovation", "civil engineering", "Dakar", "Senegal", "villa", "BTP"]
-      : ["construction", "rénovation", "génie civil", "Dakar", "Sénégal", "villa", "BTP", "béton armé"],
+      ? [
+          "Génie Holding BTP",
+          "Holding BTP",
+          "BTP",
+          "Genie BTP",
+          "construction company Dakar",
+          "civil engineering Senegal",
+          "renovation Dakar",
+          "villa construction Dakar",
+          "structural works Dakar",
+          "building contractors Senegal",
+        ]
+      : [
+          "Génie Holding BTP",
+          "Holding BTP",
+          "Holding Btp",
+          "BTP",
+          "Genie",
+          "Génie BTP",
+          "BTP Dakar",
+          "BTP Sénégal",
+          "entreprise BTP Dakar",
+          "construction villa Dakar",
+          "rénovation Dakar",
+          "génie civil Sénégal",
+          "gros œuvre Sénégal",
+          "bureau d'études BTP",
+          "constructeur Dakar",
+        ],
     authors: [{ name: "Génie Holding BTP SUARL" }],
     openGraph: {
       type: "website",
       locale: locale === "fr" ? "fr_SN" : "en_US",
       alternateLocale: locale === "fr" ? "en_US" : "fr_SN",
       siteName: "Génie Holding BTP SUARL",
-      title: "Génie Holding BTP SUARL — Votre projet sur mesure",
+      title: isEn
+        ? "Génie Holding BTP — Construction & Civil Engineering in Dakar"
+        : "Génie Holding BTP — Entreprise de Construction & BTP à Dakar",
       description: isEn
-        ? "Construction, renovation and civil engineering in Dakar, Senegal."
-        : "Construction, rénovation et génie civil à Dakar, Sénégal.",
-      url: `https://genie-holding-btp.sn/${locale}`,
+        ? "Construction, renovation and civil engineering in Dakar, Senegal. Tailored projects."
+        : "Entreprise de construction, gros œuvre, rénovation et génie civil à Dakar, Sénégal. Votre projet sur mesure.",
+      url: `${siteUrl}/${locale}`,
     },
     twitter: {
       card: "summary_large_image",
@@ -53,10 +87,10 @@ export async function generateMetadata({
       googleBot: { index: true, follow: true, "max-image-preview": "large" },
     },
     alternates: {
-      canonical: `https://genie-holding-btp.sn/${locale}`,
+      canonical: `${siteUrl}/${locale}`,
       languages: {
-        fr: "https://genie-holding-btp.sn/fr",
-        en: "https://genie-holding-btp.sn/en",
+        fr: `${siteUrl}/fr`,
+        en: `${siteUrl}/en`,
       },
     },
   };
@@ -87,18 +121,27 @@ export default async function LocaleLayout({
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@type": ["GeneralContractor", "LocalBusiness"],
+              "@type": ["GeneralContractor", "ConstructionBusiness", "LocalBusiness"],
               name: "Génie Holding BTP SUARL",
-              alternateName: "Génie Holding BTP",
+              alternateName: [
+                "Génie Holding BTP",
+                "Holding BTP",
+                "Holding Btp",
+                "Génie BTP",
+                "Holding BTP Dakar",
+                "Genie BTP",
+              ],
               description:
-                "Construction, rénovation et génie civil à Dakar, Sénégal. Votre projet sur mesure.",
+                "Entreprise de BTP, construction, gros œuvre, rénovation et génie civil à Dakar, Sénégal. Votre projet sur mesure.",
               slogan: "Votre projet sur mesure",
-              url: "https://genie-holding-btp.sn",
+              url: siteUrl,
               telephone: BRAND.phoneRaw,
+              email: BRAND.email,
               address: {
                 "@type": "PostalAddress",
                 streetAddress: "ZAC Mbao",
                 addressLocality: "Dakar",
+                addressRegion: "Dakar",
                 addressCountry: "SN",
               },
               geo: {
@@ -106,16 +149,23 @@ export default async function LocaleLayout({
                 latitude: 14.7645,
                 longitude: -17.3503,
               },
-              areaServed: {
-                "@type": "Country",
-                name: "Sénégal",
-              },
+              areaServed: [
+                {
+                  "@type": "AdministrativeArea",
+                  name: "Dakar",
+                },
+                {
+                  "@type": "Country",
+                  name: "Sénégal",
+                },
+              ],
               serviceType: [
-                "Construction",
-                "Rénovation",
-                "Génie civil",
-                "Plans 2D/3D",
-                "Suivi de chantier",
+                "BTP",
+                "Construction de villas et bâtiments",
+                "Rénovation complète",
+                "Génie civil et gros œuvre",
+                "Plans architecturaux 2D/3D",
+                "Suivi et pilotage de chantier",
               ],
               currenciesAccepted: "XOF",
               priceRange: "$$",
