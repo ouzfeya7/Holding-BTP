@@ -86,6 +86,9 @@ export async function generateMetadata({
       follow: true,
       googleBot: { index: true, follow: true, "max-image-preview": "large" },
     },
+    verification: {
+      google: "iiGsk3EupeshUfwLKre6CrpvRKzTbp6JUAuZXMSpmn8",
+    },
     alternates: {
       canonical: `${siteUrl}/${locale}`,
       languages: {
@@ -114,6 +117,7 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
+        <meta name="google-site-verification" content="iiGsk3EupeshUfwLKre6CrpvRKzTbp6JUAuZXMSpmn8" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <script
